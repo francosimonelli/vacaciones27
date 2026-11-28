@@ -209,6 +209,10 @@ a{color:inherit;}
 }
 .day-food-hint{font-size:.78rem;color:var(--red);font-weight:500;}
 .day-card.travel .day-alert{background:rgba(255,255,255,0.08);color:var(--deep-text);border-color:rgba(255,255,255,0.15);}
+.day-transport-refs{display:flex;gap:7px;flex-wrap:wrap;}
+.day-transport-link{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:99px;background:var(--teal-dim);color:var(--teal);font-size:.76rem;font-weight:700;line-height:1.35;text-decoration:none;}
+.day-transport-link:hover{border-color:var(--teal);text-decoration:underline;text-underline-offset:2px;}
+.day-card.travel .day-transport-link{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:var(--deep-text);}
 .day-btn{
   margin-top:auto;background:none;border:none;color:var(--ink);font-weight:700;font-size:.85rem;
   display:flex;align-items:center;gap:6px;padding:0;align-self:flex-start;border-bottom:1px solid var(--ink);
@@ -274,6 +278,16 @@ a{color:inherit;}
 .flight-details b{color:var(--ink);}
 .flight-date-badge{font-size:.75rem;color:var(--ink-faint);margin-left:auto;font-weight:600;}
 
+/* ---------- GROUND TRANSPORT ---------- */
+.transport-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+.transport-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow-sm);}
+.transport-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
+.transport-date{font-family:'JetBrains Mono',monospace;font-size:.76rem;color:var(--ink-faint);}
+.transport-mode{font-size:.7rem;font-weight:700;color:var(--teal);background:var(--teal-dim);border-radius:99px;padding:4px 10px;}
+.transport-card h3{font-size:1rem;margin-bottom:6px;}
+.transport-detail{font-size:.82rem;color:var(--ink-soft);line-height:1.55;margin-top:8px;}
+@media(max-width:640px){.transport-grid{grid-template-columns:1fr;}}
+
 /* ---------- RESERVATIONS ---------- */
 .res-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 @media(max-width:640px){.res-list{grid-template-columns:1fr;}}
@@ -315,9 +329,10 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
   border-top:1px solid var(--line-strong);padding:8px 4px calc(8px + env(safe-area-inset-bottom));
 }
 @media(max-width:900px){.bottomnav{display:flex;justify-content:space-around;}}
+.bottomnav{overflow-x:auto;}
 .bottomnav button{border:none;background:none;font-family:inherit;
   display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--ink-faint);
-  font-size:.62rem;font-weight:600;padding:4px 6px;
+  font-size:.62rem;font-weight:600;padding:4px 6px;flex:0 0 auto;
 }
 .bottomnav button .bi{font-size:1.15rem;}
 .bottomnav button.active{color:var(--red);}
@@ -449,6 +464,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
       <button type="button" data-nav="days">Días</button>
       <button type="button" data-nav="map-section">Mapa</button>
       <button type="button" data-nav="flights">Vuelos</button>
+      <button type="button" data-nav="transport">Transporte</button>
       <button type="button" data-nav="stays">Alojamientos</button>
       <button type="button" data-nav="reservations">Reservas</button>
       <button type="button" data-nav="weather">Clima</button>
@@ -532,10 +548,19 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
   </div>
 </section>
 
+<!-- ============ GROUND TRANSPORT ============ -->
+<section class="section" id="transport">
+  <div class="wrap">
+    <span class="section-num">05 — TRENES Y TRASLADOS</span>
+    <div class="section-head"><h2>Transporte terrestre</h2><p class="section-sub">Trenes, buses, barco y conexiones a aeropuertos. Los vuelos están en su sección aparte.</p></div>
+    <div class="transport-grid" id="transportGrid"></div>
+  </div>
+</section>
+
 <!-- ============ STAYS ============ -->
 <section class="section" id="stays">
   <div class="wrap">
-    <span class="section-num">05 — ALOJAMIENTOS</span>
+    <span class="section-num">06 — ALOJAMIENTOS</span>
     <div class="section-head"><h2>Dónde dormir</h2><p class="section-sub">Cargá, editá o quitá opciones y marcalas como idea, preseleccionada o reservada. Al iniciar sesión, alojamientos, actividades y checklist se guardan en la nube y aparecen en tus otros dispositivos.</p></div>
     <div class="stay-summary" id="staySummary" aria-live="polite"></div>
     <div class="stay-tools">
@@ -564,7 +589,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
 <!-- ============ RESERVATIONS ============ -->
 <section class="section" id="reservations">
   <div class="wrap">
-    <span class="section-num">06 — RESERVAS</span>
+    <span class="section-num">07 — RESERVAS</span>
     <div class="section-head"><h2>Excursiones y actividades</h2><p class="section-sub">Agregá operadores, enlaces, precios y estado de cada reserva. Se guarda junto con los alojamientos en la nube y en el HTML.</p></div>
     <div class="stay-summary activity-summary" id="activitySummary" aria-live="polite"></div>
     <div id="activityBlocks"></div>
@@ -588,7 +613,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
 <!-- ============ WEATHER ============ -->
 <section class="section" id="weather">
   <div class="wrap">
-    <span class="section-num">07 — CLIMA</span>
+    <span class="section-num">08 — CLIMA</span>
     <div class="section-head"><h2>Condiciones por zona</h2><p class="section-sub">Sin API en vivo — referencia general para planificar.</p></div>
     <div class="weather-grid" id="weatherGrid"></div>
     <div class="weather-alerts" id="weatherAlerts"></div>
@@ -608,6 +633,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
   <button type="button" data-nav="days"><span class="bi">📅</span>Días</button>
   <button type="button" data-nav="map-section"><span class="bi">🗺️</span>Mapa</button>
   <button type="button" data-nav="flights"><span class="bi">✈️</span>Vuelos</button>
+  <button type="button" data-nav="transport"><span class="bi">🚆</span>Transp.</button>
   <button type="button" data-nav="stays"><span class="bi">🛏️</span>Hotel</button>
   <button type="button" data-nav="reservations"><span class="bi">✅</span>Reservas</button>
 </nav>
@@ -816,6 +842,35 @@ const FLIGHTS = [
   ]},
 ];
 
+const GROUND_TRANSPORT = [
+ {id:'haneda-tokyo-jan27',dayIds:['0127'],date:'27 ENE',mode:'🚆 Tren / monorraíl',title:'Haneda → hotel en Tokyo',
+  detail:'Elegir Keikyu o Tokyo Monorail según la zona del hotel; definir la ruta cuando confirmen el alojamiento.'},
+ {id:'tokyo-nagano-yudanaka',dayIds:['0130'],date:'30 ENE',mode:'🚄 Shinkansen + tren local',title:'Tokyo → Nagano → Yudanaka',
+  detail:'Hokuriku Shinkansen Tokyo–Nagano (~1 h 40) y Nagaden Nagano–Yudanaka (~45–50 min).'},
+ {id:'jigokudani-tokyo',dayIds:['0131'],date:'31 ENE',mode:'🚌 Tren, bus y caminata',title:'Yudanaka → Jigokudani → Tokyo',
+  detail:'Nagaden hasta la zona del parque, bus y sendero de ~1,6 km; volver a Nagano y tomar el Hokuriku Shinkansen a Tokyo (~1 h 40). Revisar horarios y condiciones por nieve.'},
+ {id:'tokyo-haneda-feb1',dayIds:['0201'],date:'1 FEB',mode:'🚆 Tren / monorraíl',title:'Hotel en Tokyo → Haneda',
+  detail:'Traslado nocturno para el vuelo de las 00:20 del 2 FEB. La ruta depende de la ubicación del hotel; calcular tiempo para llegar a la Terminal 3.'},
+ {id:'krabi-aonang',dayIds:['0202'],date:'2 FEB',mode:'🚐 Van o taxi',title:'Aeropuerto de Krabi → Ao Nang',
+  detail:'Traslado terrestre de aproximadamente 30–40 min. Dejar el equipaje en el alojamiento si todavía no pueden hacer check-in.'},
+ {id:'aonang-railay',dayIds:['0206'],date:'6 FEB',mode:'🚤 Longtail boat',title:'Ao Nang ↔ Railay',
+  detail:'Barco desde Ao Nang; el viaje dura unos 15 min. Railay no tiene acceso por carretera.'},
+ {id:'haneda-kyoto',dayIds:['0210'],date:'10 FEB',mode:'🚆 Keikyu + Shinkansen',title:'Haneda → Shinagawa → Kyoto',
+  detail:'Keikyu desde Haneda (~15 min) y Tokaido Shinkansen Nozomi Shinagawa–Kyoto (~2 h 10). Tomar uno después de las 10:30 para dejar margen por migraciones y equipaje.'},
+ {id:'kyoto-urbano',dayIds:['0211'],date:'11 FEB',mode:'🚇 Tren, metro y bus',title:'Traslados urbanos en Kyoto',
+  detail:'Para Fushimi Inari, Higashiyama y Gion, combinar trenes, metro y buses según cada tramo. Una tarjeta IC (ICOCA, Suica o PASMO) sirve para pagar muchos de estos viajes.'},
+ {id:'kyoto-arashiyama',dayIds:['0212'],date:'12 FEB',mode:'🚆 Tren local',title:'Kyoto ↔ Arashiyama',
+  detail:'Una opción práctica es JR Sagano Line hasta Saga-Arashiyama; desde allí se llega caminando a los principales puntos.'},
+ {id:'kyoto-osaka',dayIds:['0213'],date:'13 FEB',mode:'🚆 Tren JR',title:'Kyoto ↔ Osaka',
+  detail:'El tren rápido JR entre Kyoto y Osaka tarda aproximadamente 30 min por tramo; sumar el traslado urbano dentro de Osaka.'},
+ {id:'kyoto-tokyo',dayIds:['0214'],date:'14 FEB',mode:'🚄 Tokaido Shinkansen',title:'Kyoto → Tokyo',
+  detail:'Shinkansen directo desde Kyoto Station; el trayecto dura alrededor de 2 h 15 min.'},
+ {id:'tokyo-kawaguchiko',dayIds:['0216','0217'],date:'16 o 17 FEB',mode:'🚌 Bus o tren',title:'Tokyo ↔ Kawaguchiko',
+  detail:'Excursión del Fuji: la fecha puede cambiar por el pronóstico. Definir bus directo o tren cuando confirmen el día y la salida.'},
+ {id:'tokyo-haneda-feb18',dayIds:['0218'],date:'18 FEB',mode:'🚆 Tren / monorraíl',title:'Hotel en Tokyo → Haneda',
+  detail:'Traslado al aeropuerto para el vuelo de las 18:50. La mejor ruta depende de la zona del último hotel.'}
+];
+
 const RESERVATIONS = [
  {t:'Hotel Tokyo (27–30 ENE y noche del 31 ENE; confirmar noches y guardado de equipaje)',r:'Japón'},
  {t:'Shinkansen Tokyo → Nagano + Nagaden a Yudanaka (30 ENE)',r:'Japón'},
@@ -985,6 +1040,7 @@ function renderDays(){
     const card = document.createElement('div');
     card.className = 'day-card'+(d.travel?' travel':'');
     card.id = 'day-'+d.id;
+    const transportReferences=GROUND_TRANSPORT.filter(item=>item.dayIds.includes(d.id));
     card.innerHTML = `
       <div class="day-top">
         <div><div class="day-date">${d.date}</div><div class="day-city">${d.city}</div></div>
@@ -993,11 +1049,15 @@ function renderDays(){
       <div class="day-title">${d.title}</div>
       <div class="day-desc">${d.desc}</div>
       <div class="day-tags">${d.cats.map(tagHTML).join('')}</div>
+      ${transportReferences.length?`<div class="day-transport-refs">${transportReferences.map(item=>`<a class="day-transport-link" href="#ground-transport-${item.id}" aria-label="Ver transporte terrestre: ${item.title}">🚆 ${item.title} ↗</a>`).join('')}</div>`:''}
       ${d.alert?`<div class="day-alert">${d.alert}</div>`:''}
       ${d.food?`<div class="day-food-hint">🍜 ${d.food[0]}</div>`:''}
       <div class="day-meta"><span>🚶 ${d.walk}</span><span>⏱️ ${d.dur}</span></div>
       <button class="day-btn" data-id="${d.id}">Ver día completo →</button>
     `;
+    card.querySelectorAll('.day-transport-link').forEach(link=>{
+      link.addEventListener('click',event=>event.stopPropagation());
+    });
     daysGrid.appendChild(card);
   });
   document.querySelectorAll('.day-btn').forEach(b=>b.onclick=()=>openModal(b.dataset.id));
@@ -1084,6 +1144,22 @@ FLIGHTS.forEach(g=>{
     block.appendChild(card);
   });
   flightsWrap.appendChild(block);
+});
+
+const transportGrid=document.getElementById('transportGrid');
+GROUND_TRANSPORT.forEach(item=>{
+  const card=document.createElement('article');
+  card.className='transport-card';
+  card.id=`ground-transport-${item.id}`;
+  card.innerHTML=`
+    <div class="transport-card-head">
+      <span class="transport-date">${item.date}</span>
+      <span class="transport-mode">${item.mode}</span>
+    </div>
+    <h3>${item.title}</h3>
+    <p class="transport-detail">${item.detail}</p>
+  `;
+  transportGrid.appendChild(card);
 });
 
 /* =======================================================
@@ -1887,7 +1963,7 @@ WEATHER_ALERTS.forEach(a=>{
 /* =======================================================
    NAV ACTIVE STATE
 ======================================================= */
-const sections = ['home','timeline','days','map-section','flights','stays','reservations','weather'];
+const sections = ['home','timeline','days','map-section','flights','transport','stays','reservations','weather'];
 const navA = document.querySelectorAll('.navlinks button, .bottomnav button');
 navA.forEach(a=>{
   a.addEventListener('click', e=>{
