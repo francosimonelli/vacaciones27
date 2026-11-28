@@ -209,10 +209,15 @@ a{color:inherit;}
 }
 .day-food-hint{font-size:.78rem;color:var(--red);font-weight:500;}
 .day-card.travel .day-alert{background:rgba(255,255,255,0.08);color:var(--deep-text);border-color:rgba(255,255,255,0.15);}
-.day-transport-refs{display:flex;gap:7px;flex-wrap:wrap;}
-.day-transport-link{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:99px;background:var(--teal-dim);color:var(--teal);font-size:.76rem;font-weight:700;line-height:1.35;text-decoration:none;}
-.day-transport-link:hover{border-color:var(--teal);text-decoration:underline;text-underline-offset:2px;}
-.day-card.travel .day-transport-link{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:var(--deep-text);}
+.day-transport-summary{border-left:3px solid var(--teal);border-radius:8px;background:var(--teal-dim);padding:10px 12px;}
+.day-transport-summary-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;color:var(--teal);font-size:.72rem;font-weight:700;}
+.day-transport-route{display:block;font-size:.82rem;line-height:1.4;margin-top:4px;}
+.day-transport-detail{font-size:.76rem;line-height:1.45;color:var(--ink-soft);margin-top:4px;}
+.day-transport-link{flex-shrink:0;color:var(--teal);text-decoration:none;}
+.day-transport-link:hover{text-decoration:underline;text-underline-offset:2px;}
+.day-card.travel .day-transport-summary{background:rgba(255,255,255,.1);border-color:var(--teal);}
+.day-card.travel .day-transport-summary-head,.day-card.travel .day-transport-link{color:var(--deep-text);}
+.day-card.travel .day-transport-detail{color:rgba(250,246,239,.75);}
 .day-btn{
   margin-top:auto;background:none;border:none;color:var(--ink);font-weight:700;font-size:.85rem;
   display:flex;align-items:center;gap:6px;padding:0;align-self:flex-start;border-bottom:1px solid var(--ink);
@@ -243,6 +248,10 @@ a{color:inherit;}
 .modal-places{display:flex;flex-wrap:wrap;gap:8px;}
 .modal-places span{background:var(--paper-dim);padding:6px 12px;border-radius:99px;font-size:.82rem;}
 .modal-places.food-places span{background:var(--red-dim);color:var(--red);}
+.modal-transport-item{background:var(--teal-dim);border-radius:10px;padding:12px 14px;margin-bottom:8px;}
+.modal-transport-item:last-child{margin-bottom:0;}
+.modal-transport-item b{display:block;font-size:.88rem;}
+.modal-transport-item p{font-size:.82rem;line-height:1.5;color:var(--ink-soft);margin-top:4px;}
 .modal-desc{font-size:.95rem;line-height:1.7;color:var(--ink);}
 .modal-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
 .modal-meta-grid div{background:var(--paper-dim);border-radius:12px;padding:12px 14px;}
@@ -1048,8 +1057,16 @@ function renderDays(){
       </div>
       <div class="day-title">${d.title}</div>
       <div class="day-desc">${d.desc}</div>
+      ${transportReferences.map(item=>`
+        <div class="day-transport-summary">
+          <div class="day-transport-summary-head">
+            <span>🚆 ${item.mode}</span>
+            <a class="day-transport-link" href="#ground-transport-${item.id}" aria-label="Ver detalle del transporte: ${item.title}">Detalle ↗</a>
+          </div>
+          <strong class="day-transport-route">${item.title}</strong>
+          <p class="day-transport-detail">${item.detail}</p>
+        </div>`).join('')}
       <div class="day-tags">${d.cats.map(tagHTML).join('')}</div>
-      ${transportReferences.length?`<div class="day-transport-refs">${transportReferences.map(item=>`<a class="day-transport-link" href="#ground-transport-${item.id}" aria-label="Ver transporte terrestre: ${item.title}">🚆 ${item.title} ↗</a>`).join('')}</div>`:''}
       ${d.alert?`<div class="day-alert">${d.alert}</div>`:''}
       ${d.food?`<div class="day-food-hint">🍜 ${d.food[0]}</div>`:''}
       <div class="day-meta"><span>🚶 ${d.walk}</span><span>⏱️ ${d.dur}</span></div>
@@ -1072,6 +1089,7 @@ const modalBg = document.getElementById('modalBg');
 const modalContent = document.getElementById('modalContent');
 function openModal(id){
   const d = DAYS.find(x=>x.id===id); if(!d) return;
+  const transportReferences=GROUND_TRANSPORT.filter(item=>item.dayIds.includes(d.id));
   modalContent.innerHTML = `
     <button class="modal-close" id="modalCloseBtn">✕</button>
     <div class="day-date">${d.date} · ${d.city}</div>
@@ -1080,6 +1098,7 @@ function openModal(id){
     ${d.alert?`<div class="day-alert" style="margin-top:14px;">${d.alert}</div>`:''}
     <div class="modal-section"><h4>Descripción</h4><p class="modal-desc">${d.desc}</p></div>
     <div class="modal-section"><h4>Lugares / plan</h4><div class="modal-places">${d.places.map(p=>`<span>${p}</span>`).join('')}</div></div>
+    ${transportReferences.length?`<div class="modal-section"><h4>🚆 Cómo llegar / transporte</h4>${transportReferences.map(item=>`<div class="modal-transport-item"><b>${item.mode} · ${item.title}</b><p>${item.detail}</p></div>`).join('')}</div>`:''}
     ${d.food?`<div class="modal-section"><h4>🍜 Dónde comer</h4><div class="modal-places food-places">${d.food.map(p=>`<span>${p}</span>`).join('')}</div></div>`:''}
     <div class="modal-section modal-meta-grid">
       <div><label>Horario</label><b>${d.time}</b></div>
