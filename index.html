@@ -852,6 +852,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
 
 <script>
 const PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const esc = t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.querySelectorAll('.navlinks button, .bottomnav button').forEach(button=>{
   button.addEventListener('click',event=>{
     event.preventDefault();
@@ -1922,7 +1923,6 @@ function buildSavedHtml(srcText,data){
   const json=JSON.stringify(data,null,1).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
   return srcText.slice(0,a)+SAVE_M1+' const SAVED_DATA = '+json+'; '+SAVE_M2+srcText.slice(b+SAVE_M2.length);
 }
-const esc = t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u=>{ u=String(u||'').trim(); if(!u) return ''; if(!/^https?:\/\//i.test(u)) u='https://'+u; try{ const x=new URL(u); return /^https?:$/.test(x.protocol)?x.href:''; }catch(e){ return ''; } };
 const nightsOf = s=>Math.round((new Date(s.out)-new Date(s.in))/864e5);
 const num = v=>{ const x=Number(v); return (v!==''&&v!=null&&isFinite(x)&&x>0)?x:0; };
