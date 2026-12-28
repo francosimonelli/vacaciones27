@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+try{ document.documentElement.dataset.theme = localStorage.getItem('jpk2027_theme') || 'dark'; }catch(e){ document.documentElement.dataset.theme='dark'; }
+</script>
 <style>
 :root{
   --paper:#0B141C;
@@ -36,6 +39,21 @@
   --radius:18px;
   --radius-sm:12px;
   --maxw:1180px;
+}
+:root[data-theme="light"]{
+  --paper:#F4F1E8;
+  --paper-dim:#EAE5D8;
+  --ink:#16212A;
+  --ink-soft:#667782;
+  --ink-faint:#8A989F;
+  --line:rgba(22,33,42,0.10);
+  --line-strong:rgba(22,33,42,0.18);
+  --card:#FFFDF7;
+  --deep:#16212A;
+  --deep-text:#F6F1E6;
+  --shadow-sm:0 2px 10px rgba(34,31,28,0.08);
+  --shadow-md:0 10px 34px rgba(34,31,28,0.10);
+  --shadow-lg:0 24px 60px rgba(34,31,28,0.16);
 }
 *{box-sizing:border-box;}
 html{scroll-behavior:smooth;}
@@ -80,8 +98,25 @@ a{color:inherit;}
   display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;
   font-family:'Zen Kaku Gothic New',sans-serif;
 }
-.navlinks{display:flex;gap:6px;}
-.navlinks button{border:none;background:none;font-family:inherit;
+.topnav-tools{display:flex;align-items:center;gap:8px;}
+.theme-switch{
+  height:34px;display:flex;align-items:center;gap:7px;
+  border:1px solid var(--line-strong);border-radius:99px;
+  background:var(--paper-dim);color:var(--ink);padding:0 10px;
+  font-size:.76rem;font-weight:800;white-space:nowrap;
+}
+.theme-switch .theme-track{
+  position:relative;width:28px;height:16px;border-radius:99px;background:var(--ink-faint);
+}
+.theme-switch .theme-track i{
+  position:absolute;width:10px;height:10px;left:3px;top:3px;border-radius:50%;
+  background:#fff;transition:.18s ease;
+}
+:root[data-theme="light"] .theme-switch .theme-track{background:var(--gold);}
+:root[data-theme="light"] .theme-switch .theme-track i{transform:translateX(12px);}
+.navlinks{display:flex;gap:6px;flex:1;justify-content:flex-end;overflow-x:auto;white-space:nowrap;scrollbar-width:none;}
+.navlinks::-webkit-scrollbar{display:none;}
+.navlinks button{border:none;background:none;font-family:inherit;flex:0 0 auto;
   font-size:.86rem;color:var(--ink-soft);text-decoration:none;padding:8px 13px;border-radius:99px;
   transition:.2s;font-weight:500;
 }
@@ -432,6 +467,40 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
 .reservation-checklist summary{cursor:pointer;font-weight:700;}
 .reservation-checklist .res-list{margin-top:16px;}
 .reservation-checklist .res-item{font-size:.82rem;}
+.budget-summary,.packing-summary{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;margin-bottom:12px;
+}
+.budget-summary h3,.packing-summary h3{font-size:1.25rem;}
+.budget-summary p,.packing-summary p{color:var(--ink-soft);font-size:.82rem;margin-top:4px;}
+.budget-progress,.packing-progress{width:220px;height:8px;border-radius:99px;background:var(--paper-dim);overflow:hidden;}
+.budget-progress i,.packing-progress i{display:block;height:100%;border-radius:99px;background:var(--teal);}
+.budget-list{display:grid;gap:8px;}
+.budget-row{
+  display:grid;grid-template-columns:42px minmax(150px,1fr) 125px 125px;align-items:center;gap:12px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+}
+.budget-icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--teal-dim);}
+.budget-name b{display:block;font-size:.88rem;}
+.budget-name small{display:block;color:var(--ink-soft);margin-top:3px;}
+.budget-row label{display:grid;gap:3px;color:var(--ink-soft);font-size:.68rem;font-weight:700;}
+.budget-row label div{display:flex;align-items:center;height:34px;border:1px solid var(--line-strong);border-radius:8px;padding:0 8px;}
+.budget-row input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:.82rem;}
+.packing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.packing-item{
+  display:grid;grid-template-columns:30px 1fr;align-items:center;gap:10px;
+  min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+  background:var(--card);cursor:pointer;color:var(--ink);
+}
+.packing-item input{position:absolute;opacity:0;}
+.packing-check{width:28px;height:28px;border:1px solid var(--line-strong);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;}
+.packing-item.done .packing-check{background:var(--teal);border-color:var(--teal);}
+.packing-item.done .packing-name b{text-decoration:line-through;color:var(--ink-soft);}
+.packing-name b{display:block;font-size:.82rem;}
+.packing-name small{display:block;color:var(--ink-soft);font-size:.68rem;margin-top:2px;}
+.theme-switch{margin-left:auto;}
+.topnav-inner>.brand{margin-right:auto;}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 /* ---------- MOBILE: compact day cards ---------- */
@@ -459,6 +528,13 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
   .modal{padding:24px 18px;border-radius:18px;}
   .modal h3{font-size:1.4rem;padding-right:40px;}
   .modal-meta-grid{grid-template-columns:1fr;}
+  .theme-switch{padding:0 8px;}
+  .theme-switch #themeLabel{display:none;}
+  .budget-summary,.packing-summary{align-items:flex-start;flex-direction:column;}
+  .budget-progress,.packing-progress{width:100%;}
+  .budget-row{grid-template-columns:42px 1fr 90px;}
+  .budget-row label:last-child{grid-column:3;}
+  .packing-grid{grid-template-columns:1fr;}
 }
 </style>
 </head>
@@ -467,6 +543,10 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
 <nav class="topnav">
   <div class="topnav-inner">
     <div class="brand"><span class="stamp">日</span>旅 · Japan+Krabi · v16</div>
+    <button type="button" class="theme-switch" id="themeToggle" aria-label="Cambiar tema">
+      <span class="theme-track"><i></i></span>
+      <span id="themeLabel">Modo oscuro</span>
+    </button>
     <div class="navlinks">
       <button type="button" data-nav="home">Home</button>
       <button type="button" data-nav="timeline">Timeline</button>
@@ -476,6 +556,8 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
       <button type="button" data-nav="transport">Transporte</button>
       <button type="button" data-nav="stays">Alojamientos</button>
       <button type="button" data-nav="reservations">Reservas</button>
+      <button type="button" data-nav="budget">Presupuesto</button>
+      <button type="button" data-nav="packing">Equipaje</button>
       <button type="button" data-nav="weather">Clima</button>
     </div>
   </div>
@@ -619,10 +701,30 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
   </div>
 </section>
 
+<!-- ============ BUDGET ============ -->
+<section class="section" id="budget">
+  <div class="wrap">
+    <span class="section-num">08 — PRESUPUESTO</span>
+    <div class="section-head"><h2>Gastos del viaje</h2><p class="section-sub">Estimaciones y gasto real en USD. Se guardan automáticamente en este navegador.</p></div>
+    <div class="budget-summary" id="budgetSummary"></div>
+    <div class="budget-list" id="budgetList"></div>
+  </div>
+</section>
+
+<!-- ============ PACKING ============ -->
+<section class="section" id="packing">
+  <div class="wrap">
+    <span class="section-num">09 — EQUIPAJE</span>
+    <div class="section-head"><h2>Checklist de equipaje</h2><p class="section-sub">Llevá registro de lo que ya está preparado para salir.</p></div>
+    <div class="packing-summary" id="packingSummary"></div>
+    <div class="packing-grid" id="packingGrid"></div>
+  </div>
+</section>
+
 <!-- ============ WEATHER ============ -->
 <section class="section" id="weather">
   <div class="wrap">
-    <span class="section-num">08 — CLIMA</span>
+    <span class="section-num">10 — CLIMA</span>
     <div class="section-head"><h2>Condiciones por zona</h2><p class="section-sub">Sin API en vivo — referencia general para planificar.</p></div>
     <div class="weather-grid" id="weatherGrid"></div>
     <div class="weather-alerts" id="weatherAlerts"></div>
@@ -645,6 +747,8 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
   <button type="button" data-nav="transport"><span class="bi">🚆</span>Transp.</button>
   <button type="button" data-nav="stays"><span class="bi">🛏️</span>Hotel</button>
   <button type="button" data-nav="reservations"><span class="bi">✅</span>Reservas</button>
+  <button type="button" data-nav="budget"><span class="bi">💳</span>Presup.</button>
+  <button type="button" data-nav="packing"><span class="bi">🧳</span>Equipaje</button>
 </nav>
 
 <script>
@@ -1980,9 +2084,110 @@ WEATHER_ALERTS.forEach(a=>{
 });
 
 /* =======================================================
+   THEME, BUDGET AND PACKING
+======================================================= */
+const themeToggle=document.getElementById('themeToggle');
+const themeLabel=document.getElementById('themeLabel');
+function syncTheme(){
+  const dark=document.documentElement.dataset.theme==='dark';
+  themeLabel.textContent=dark?'Modo oscuro':'Modo claro';
+  themeToggle.setAttribute('aria-pressed',String(!dark));
+  document.querySelector('meta[name="theme-color"]').setAttribute('content',dark?'#0B141C':'#F4F1E8');
+}
+themeToggle.addEventListener('click',()=>{
+  const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=next;
+  try{ localStorage.setItem('jpk2027_theme',next); }catch(e){}
+  syncTheme();
+});
+syncTheme();
+
+const budgetKey='jpk2027_budget';
+let budgetState=[
+  {id:'flights',label:'Vuelos',icon:'✈️',planned:1200,actual:1180},
+  {id:'hotels',label:'Alojamiento',icon:'🏨',planned:1400,actual:950},
+  {id:'food',label:'Comidas',icon:'🍜',planned:700,actual:0},
+  {id:'transport',label:'Transporte',icon:'🚆',planned:850,actual:120},
+  {id:'activities',label:'Actividades',icon:'🎟️',planned:600,actual:0}
+];
+try{
+  const saved=JSON.parse(localStorage.getItem(budgetKey)||'null');
+  if(Array.isArray(saved)) budgetState=saved;
+}catch(e){}
+
+function renderBudget(){
+  const planned=budgetState.reduce((sum,item)=>sum+num(item.planned),0);
+  const actual=budgetState.reduce((sum,item)=>sum+num(item.actual),0);
+  const percent=planned?Math.min(100,actual/planned*100):0;
+  document.getElementById('budgetSummary').innerHTML=
+    `<div><h3>USD ${fmtUSD(planned)}</h3><p>USD ${fmtUSD(actual)} gastados · USD ${fmtUSD(Math.max(0,planned-actual))} disponibles</p></div>`+
+    `<div class="budget-progress" aria-label="${Math.round(percent)} por ciento utilizado"><i style="width:${percent}%"></i></div>`;
+  document.getElementById('budgetList').innerHTML=budgetState.map(item=>{
+    const used=item.planned?Math.min(100,num(item.actual)/num(item.planned)*100):0;
+    return `<article class="budget-row">
+      <span class="budget-icon">${item.icon}</span>
+      <div class="budget-name"><b>${esc(item.label)}</b><small>${Math.round(used)}% utilizado</small></div>
+      <label>Plan <div>$<input type="number" min="0" step="1" data-budget-id="${esc(item.id)}" data-budget-field="planned" value="${num(item.planned)}"></div></label>
+      <label>Gastado <div>$<input type="number" min="0" step="1" data-budget-id="${esc(item.id)}" data-budget-field="actual" value="${num(item.actual)}"></div></label>
+    </article>`;
+  }).join('');
+}
+document.getElementById('budgetList').addEventListener('input',event=>{
+  const input=event.target.closest('[data-budget-id]');
+  if(!input)return;
+  const item=budgetState.find(entry=>entry.id===input.dataset.budgetId);
+  if(!item)return;
+  item[input.dataset.budgetField]=Math.max(0,Number(input.value)||0);
+  try{ localStorage.setItem(budgetKey,JSON.stringify(budgetState)); }catch(e){}
+  renderBudget();
+  const active=document.querySelector(`[data-budget-id="${CSS.escape(item.id)}"][data-budget-field="${input.dataset.budgetField}"]`);
+  if(active){ active.focus(); const length=active.value.length; active.setSelectionRange(length,length); }
+});
+renderBudget();
+
+const packingKey='jpk2027_packing';
+let packingState=[
+  {id:'passport',label:'Pasaporte y documentos',category:'Documentos',done:true},
+  {id:'insurance',label:'Seguro de viaje',category:'Documentos',done:false},
+  {id:'power',label:'Adaptador y cargadores',category:'Tecnología',done:true},
+  {id:'winter',label:'Abrigo y ropa térmica',category:'Ropa',done:false},
+  {id:'shoes',label:'Calzado para nieve y senderos',category:'Ropa',done:false},
+  {id:'medicine',label:'Medicamentos personales',category:'Cuidado',done:false},
+  {id:'money',label:'Tarjeta y efectivo',category:'Dinero',done:false},
+  {id:'ic',label:'Tarjeta IC / Suica',category:'Japón',done:false}
+];
+try{
+  const saved=JSON.parse(localStorage.getItem(packingKey)||'null');
+  if(Array.isArray(saved)) packingState=saved;
+}catch(e){}
+function renderPacking(){
+  const done=packingState.filter(item=>item.done).length;
+  const percent=packingState.length?Math.round(done/packingState.length*100):0;
+  document.getElementById('packingSummary').innerHTML=
+    `<div><h3>${done} de ${packingState.length} preparados</h3><p>${packingState.length-done} pendientes antes de salir</p></div>`+
+    `<div class="packing-progress" aria-label="${percent} por ciento preparado"><i style="width:${percent}%"></i></div>`;
+  document.getElementById('packingGrid').innerHTML=packingState.map(item=>`
+    <label class="packing-item ${item.done?'done':''}">
+      <input type="checkbox" data-packing-id="${esc(item.id)}" ${item.done?'checked':''}>
+      <span class="packing-check">${item.done?'✓':''}</span>
+      <span class="packing-name"><b>${esc(item.label)}</b><small>${esc(item.category)}</small></span>
+    </label>`).join('');
+}
+document.getElementById('packingGrid').addEventListener('change',event=>{
+  const input=event.target.closest('[data-packing-id]');
+  if(!input)return;
+  const item=packingState.find(entry=>entry.id===input.dataset.packingId);
+  if(!item)return;
+  item.done=input.checked;
+  try{ localStorage.setItem(packingKey,JSON.stringify(packingState)); }catch(e){}
+  renderPacking();
+});
+renderPacking();
+
+/* =======================================================
    NAV ACTIVE STATE
 ======================================================= */
-const sections = ['home','timeline','days','map-section','flights','transport','stays','reservations','weather'];
+const sections = ['home','timeline','days','map-section','flights','transport','stays','reservations','budget','packing','weather'];
 const navA = document.querySelectorAll('.navlinks button, .bottomnav button');
 navA.forEach(a=>{
   a.addEventListener('click', e=>{
