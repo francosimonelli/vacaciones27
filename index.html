@@ -684,7 +684,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
         <b>Confirmaciones de Gmail</b>
         <span>Conectar o volver a pedir permisos de lectura</span>
       </div>
-      <button type="button" id="gmailQuickReconnectButton">Reconectar Gmail</button>
+      <button type="button" id="gmailQuickReconnectButton" onclick="window.startGmailOAuth(true)">Reconectar Gmail</button>
     </div>
     <details class="flight-tools">
       <summary>Agregar vuelos o importar una confirmación de Gmail</summary>
@@ -706,8 +706,8 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
         <div class="gmail-import">
           <h3>Importar desde Gmail</h3>
           <p>Conectá Gmail para buscar confirmaciones recientes o pegá el texto de un mail manualmente.</p>
-          <button type="button" id="gmailConnectButton">Conectar Gmail</button>
-          <button type="button" id="gmailReconnectButton" class="gmail-reconnect">Reconectar Gmail</button>
+          <button type="button" id="gmailConnectButton" onclick="window.startGmailOAuth(false)">Conectar Gmail</button>
+          <button type="button" id="gmailReconnectButton" class="gmail-reconnect" onclick="window.startGmailOAuth(true)">Reconectar Gmail</button>
           <div class="gmail-setup" id="gmailSetup">
             <b>Configuración necesaria</b>
             <ol>
@@ -882,6 +882,29 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
 const PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const esc = t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 window.JPK_GMAIL_OAUTH_READY=true;
+window.startGmailOAuth=async function(reconnect=false){
+  const status=document.getElementById('gmailImportStatus');
+  if(status) status.textContent=reconnect?'Reconectando Gmail...':'Abriendo autorización de Google...';
+  const db=window.cloudDb;
+  if(!db){
+    if(status) status.textContent='Gmail todavía no está listo: esperá a que cargue la conexión con Supabase.';
+    return;
+  }
+  try{
+    if(reconnect) await db.auth.signOut({scope:'local'});
+    const {error}=await db.auth.signInWithOAuth({
+      provider:'google',
+      options:{
+        redirectTo:`${window.location.origin}${window.location.pathname}`,
+        scopes:'openid email profile https://www.googleapis.com/auth/gmail.readonly',
+        queryParams:{access_type:'offline',prompt:'consent',include_granted_scopes:'true'}
+      }
+    });
+    if(error) throw error;
+  }catch(error){
+    if(status) status.textContent=`No se pudo conectar Gmail: ${error.message||'revisá la configuración OAuth'}`;
+  }
+};
 document.querySelectorAll('.navlinks button, .bottomnav button').forEach(button=>{
   button.addEventListener('click',event=>{
     event.preventDefault();
@@ -2757,6 +2780,7 @@ if(!SUPABASE_URL.includes('YOUR_PROJECT_ID')&&!SUPABASE_ANON_KEY.includes('YOUR_
     console.error('El SDK de Supabase no está disponible.');
   }else{
     cloudDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    window.cloudDb=cloudDb;
     setCloudControlsEnabled(false);
     cloudDb.auth.onAuthStateChange((_event,session)=>{
       setTimeout(()=>handleCloudSession(session),0);
