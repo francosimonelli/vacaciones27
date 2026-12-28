@@ -338,6 +338,10 @@ a{color:inherit;}
 .gmail-import button,.flight-add-form button,.import-preview button{border:1px solid var(--line-strong);border-radius:8px;background:var(--deep);color:var(--deep-text);padding:9px 12px;font-size:.78rem;font-weight:800;}
 .gmail-import #gmailConnectButton{margin-bottom:10px;background:var(--teal);border-color:var(--teal);color:#fff;}
 .gmail-import #gmailParseButton{background:var(--card);color:var(--ink);}
+.gmail-setup{margin:10px 0 12px;padding:10px 12px;border:1px solid var(--gold-dim);border-radius:10px;background:var(--gold-dim);color:var(--ink);}
+.gmail-setup b{display:block;font-size:.76rem;margin-bottom:5px;}
+.gmail-setup ol{margin:5px 0 0;padding-left:18px;font-size:.68rem;line-height:1.55;color:var(--ink-soft);}
+.gmail-setup code{font-family:'JetBrains Mono',monospace;font-size:.62rem;overflow-wrap:anywhere;}
 .flight-add-form button{margin-top:10px;background:var(--red);border-color:var(--red);color:#fff;}
 .import-preview{display:grid;gap:8px;margin-top:12px;}
 .import-preview-item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--paper-dim);border:1px solid var(--line);border-radius:10px;padding:10px 12px;}
@@ -690,6 +694,15 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
           <h3>Importar desde Gmail</h3>
           <p>Conectá Gmail para buscar confirmaciones recientes o pegá el texto de un mail manualmente.</p>
           <button type="button" id="gmailConnectButton">Conectar Gmail</button>
+          <div class="gmail-setup" id="gmailSetup">
+            <b>Configuración necesaria</b>
+            <ol>
+              <li>En Supabase: Authentication → Providers → Google, habilitar el proveedor.</li>
+              <li>En Google Cloud: habilitar Gmail API y crear OAuth con Gmail readonly.</li>
+              <li>Agregar como Redirect URL: <code>https://khmfysuobquauvgxqggc.supabase.co/auth/v1/callback</code></li>
+              <li>Agregar la URL del sitio en Supabase → Authentication → URL Configuration.</li>
+            </ol>
+          </div>
           <textarea id="gmailImportText" rows="7" placeholder="Pegá acá el texto del mail de la aerolínea, hotel, tour o reserva..."></textarea>
           <div class="gmail-actions">
             <button type="button" id="gmailParseButton">Revisar confirmación</button>
@@ -853,6 +866,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
 <script>
 const PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const esc = t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.JPK_GMAIL_OAUTH_READY=false;
 document.querySelectorAll('.navlinks button, .bottomnav button').forEach(button=>{
   button.addEventListener('click',event=>{
     event.preventDefault();
@@ -1451,6 +1465,11 @@ document.getElementById('gmailConnectButton').addEventListener('click',async()=>
   const status=document.getElementById('gmailImportStatus');
   if(gmailProviderToken){
     await scanGmail();
+    return;
+  }
+  if(!window.JPK_GMAIL_OAUTH_READY){
+    status.textContent='Google OAuth aún no está habilitado en este proyecto.';
+    document.getElementById('gmailSetup').scrollIntoView({behavior:'smooth',block:'nearest'});
     return;
   }
   if(!cloudDb){
