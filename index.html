@@ -57,6 +57,7 @@ try{ document.documentElement.dataset.theme = localStorage.getItem('jpk2027_them
 }
 *{box-sizing:border-box;}
 html{scroll-behavior:smooth;}
+section[id]{scroll-margin-top:78px;}
 body{
   margin:0;
   background:var(--paper);
@@ -849,6 +850,18 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
 
 <script>
 const PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+document.querySelectorAll('.navlinks button, .bottomnav button').forEach(button=>{
+  button.addEventListener('click',event=>{
+    event.preventDefault();
+    const target=document.getElementById(button.dataset.nav);
+    if(!target)return;
+    document.querySelectorAll('.navlinks button, .bottomnav button').forEach(nav=>{
+      nav.classList.toggle('active',nav.dataset.nav===button.dataset.nav);
+    });
+    target.scrollIntoView({behavior:'smooth',block:'start'});
+    if(window.history?.replaceState) window.history.replaceState(null,'',`#${button.dataset.nav}`);
+  });
+});
 /* =======================================================
    DATA
 ======================================================= */
@@ -2469,13 +2482,6 @@ renderPacking();
 ======================================================= */
 const sections = ['home','timeline','days','map-section','flights','transport','stays','reservations','budget','packing','weather'];
 const navA = document.querySelectorAll('.navlinks button, .bottomnav button');
-navA.forEach(a=>{
-  a.addEventListener('click', e=>{
-    e.preventDefault();
-    const target = document.getElementById(a.dataset.nav);
-    if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
-  });
-});
 window.addEventListener('scroll',()=>{
   let current = sections[0];
   sections.forEach(id=>{
