@@ -337,6 +337,7 @@ a{color:inherit;}
 .gmail-actions span{font-size:.72rem;color:var(--ink-soft);}
 .gmail-import button,.flight-add-form button,.import-preview button{border:1px solid var(--line-strong);border-radius:8px;background:var(--deep);color:var(--deep-text);padding:9px 12px;font-size:.78rem;font-weight:800;}
 .gmail-import #gmailConnectButton{margin-bottom:10px;background:var(--teal);border-color:var(--teal);color:#fff;}
+.gmail-reconnect{margin:0 0 10px 6px;background:var(--card)!important;color:var(--ink)!important;}
 .gmail-import #gmailParseButton{background:var(--card);color:var(--ink);}
 .gmail-setup{margin:10px 0 12px;padding:10px 12px;border:1px solid var(--gold-dim);border-radius:10px;background:var(--gold-dim);color:var(--ink);}
 .gmail-setup b{display:block;font-size:.76rem;margin-bottom:5px;}
@@ -694,6 +695,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
           <h3>Importar desde Gmail</h3>
           <p>Conectá Gmail para buscar confirmaciones recientes o pegá el texto de un mail manualmente.</p>
           <button type="button" id="gmailConnectButton">Conectar Gmail</button>
+          <button type="button" id="gmailReconnectButton" class="gmail-reconnect">Reconectar Gmail</button>
           <div class="gmail-setup" id="gmailSetup">
             <b>Configuración necesaria</b>
             <ol>
@@ -701,6 +703,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
               <li>En Google Cloud: habilitar Gmail API y crear OAuth con Gmail readonly.</li>
               <li>Agregar como Redirect URL: <code>https://khmfysuobquauvgxqggc.supabase.co/auth/v1/callback</code></li>
               <li>Agregar la URL del sitio en Supabase → Authentication → URL Configuration.</li>
+              <li>Si ya aceptaste permisos incompletos, revocalos desde <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">Permisos de aplicaciones de Google</a> y usá Reconectar Gmail.</li>
             </ol>
           </div>
           <textarea id="gmailImportText" rows="7" placeholder="Pegá acá el texto del mail de la aerolínea, hotel, tour o reserva..."></textarea>
@@ -1485,6 +1488,40 @@ document.getElementById('gmailConnectButton').addEventListener('click',async()=>
         redirectTo:`${window.location.origin}${window.location.pathname}`,
         scopes:'https://www.googleapis.com/auth/gmail.readonly',
         queryParams:{access_type:'offline',prompt:'consent'}
+      }
+    });
+
+    document.getElementById('gmailReconnectButton').addEventListener('click',async()=>{
+      const status=document.getElementById('gmailImportStatus');
+      if(!window.JPK_GMAIL_OAUTH_READY){
+        status.textContent='Google OAuth aún no está habilitado en este proyecto.';
+        document.getElementById('gmailSetup').scrollIntoView({behavior:'smooth',block:'nearest'});
+        return;
+      }
+      if(!cloudDb){
+        status.textContent='Gmail requiere que la conexión con Supabase esté disponible.';
+        return;
+      }
+      status.textContent='Cerrando la autorización anterior y solicitando permisos nuevos...';
+      gmailProviderToken=null;
+      try{
+        await cloudDb.auth.signOut({scope:'local'});
+        const {error}=await cloudDb.auth.signInWithOAuth({
+          provider:'google',
+          options:{
+            redirectTo:`${window.location.origin}${window.location.pathname}`,
+            scopes:'openid email profile https://www.googleapis.com/auth/gmail.readonly',
+            queryParams:{
+              access_type:'offline',
+              prompt:'consent',
+              include_granted_scopes:'true'
+            }
+          }
+        });
+        if(error) throw error;
+      }catch(error){
+        status.textContent=`No se pudo reconectar Gmail: ${error.message||'revisá la configuración OAuth'}`;
+        console.error('Error al reconectar Gmail:',error);
       }
     });
     if(error) throw error;
