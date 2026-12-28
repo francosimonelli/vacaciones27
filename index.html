@@ -8,6 +8,8 @@
 <title>日本 + Krabi — 25 Ene – 19 Feb 2027 · v16</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 try{ document.documentElement.dataset.theme = localStorage.getItem('jpk2027_theme') || 'dark'; }catch(e){ document.documentElement.dataset.theme='dark'; }
@@ -654,7 +656,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
   <div class="wrap">
     <span class="section-num">03 — MAPA</span>
     <div class="section-head"><h2>Dónde queda todo</h2><p class="section-sub">Click en un marcador para ir directo a ese día.</p></div>
-    <div id="mapNote" style="padding:28px;text-align:center;opacity:.7">El mapa no está disponible en esta versión compartida.</div>
+    <div id="map" aria-label="Mapa del itinerario"></div>
     <div class="map-legend">
       <span><i class="leg-dot" style="background:var(--red)"></i> Japón</span>
       <span><i class="leg-dot" style="background:var(--teal)"></i> Tailandia</span>
@@ -1331,24 +1333,28 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape') closeModal();});
    MAP
 ======================================================= */
 try{
-  const map = L.map('map',{scrollWheelZoom:false}).setView([30,120],3);
+  const map = L.map('map',{scrollWheelZoom:true}).setView([30,120],3);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
     attribution:'&copy; OpenStreetMap contributors', maxZoom:18
   }).addTo(map);
 
   const seen = new Set();
+  const bounds=[];
   DAYS.forEach(d=>{
     if(!d.lat || seen.has(d.city)) return;
     seen.add(d.city);
-    const isTH = d.city.includes('KRABI')||d.city.includes('RAILAY');
+    const isTH = /KRABI|AO NANG|RAILAY|HONG ISLAND|PHI PHI|THAILAND|TOKYO → KRABI|KRABI → TOKYO/i.test(d.city);
     const color = isTH ? '#2F6E76' : '#B5433A';
     const marker = L.circleMarker([d.lat,d.lng],{radius:8,color:'#fff',weight:2,fillColor:color,fillOpacity:1}).addTo(map);
-    marker.bindTooltip(d.city.split('→')[0].trim(), {direction:'top'});
+    marker.bindTooltip(`${d.date} · ${d.city.split('→')[0].trim()}`, {direction:'top'});
+    marker.bindPopup(`<b>${d.date}</b><br>${d.title}<br><small>${d.city}</small>`);
+    bounds.push([d.lat,d.lng]);
     marker.on('click',()=>{
       const el = document.getElementById('day-'+d.id);
       if(el){ el.scrollIntoView({behavior:'smooth',block:'center'}); el.style.boxShadow='0 0 0 3px var(--red)'; setTimeout(()=>el.style.boxShadow='',1400);}
     });
   });
+  if(bounds.length>1) map.fitBounds(bounds,{padding:[32,32],maxZoom:7});
 }catch(e){ console.warn('Map failed to init (offline?)', e); }
 
 /* =======================================================
@@ -1438,6 +1444,35 @@ document.getElementById('flightAddForm').addEventListener('submit',event=>{
   event.currentTarget.reset();
   renderFlights();
   document.getElementById('gmailImportStatus').textContent='Vuelo agregado.';
+});
+
+document.getElementById('gmailConnectButton').addEventListener('click',async()=>{
+  const status=document.getElementById('gmailImportStatus');
+  if(gmailProviderToken){
+    await scanGmail();
+    return;
+  }
+  if(!cloudDb){
+    status.textContent='Gmail requiere que la conexión con Supabase esté disponible.';
+    setStayStorageMessage('No se pudo iniciar Gmail: revisá la conexión con Supabase.',true);
+    return;
+  }
+  status.textContent='Abriendo autorización de Google...';
+  try{
+    const {error}=await cloudDb.auth.signInWithOAuth({
+      provider:'google',
+      options:{
+        redirectTo:window.location.href.split('#')[0],
+        scopes:'https://www.googleapis.com/auth/gmail.readonly',
+        queryParams:{access_type:'offline',prompt:'consent'}
+      }
+    });
+    if(error) throw error;
+  }catch(error){
+    status.textContent=`No se pudo conectar Gmail: ${error.message||'revisá la configuración OAuth'}`;
+    setStayStorageMessage('Gmail no está configurado en Supabase/Google. Mientras tanto podés pegar confirmaciones manualmente.',true);
+    console.error('Error al conectar Gmail:',error);
+  }
 });
 
 function decodeBase64Url(value=''){
@@ -2646,29 +2681,6 @@ if(!SUPABASE_URL.includes('YOUR_PROJECT_ID')&&!SUPABASE_ANON_KEY.includes('YOUR_
   }else{
     cloudDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
     setCloudControlsEnabled(false);
-    document.getElementById('gmailConnectButton').addEventListener('click',async()=>{
-      const status=document.getElementById('gmailImportStatus');
-      if(gmailProviderToken){
-        await scanGmail();
-        return;
-      }
-      status.textContent='Abriendo autorización de Google...';
-      try{
-        const {error}=await cloudDb.auth.signInWithOAuth({
-          provider:'google',
-          options:{
-            redirectTo:window.location.href.split('#')[0],
-            scopes:'https://www.googleapis.com/auth/gmail.readonly',
-            queryParams:{access_type:'offline',prompt:'consent'}
-          }
-        });
-        if(error) throw error;
-      }catch(error){
-        status.textContent=`No se pudo conectar Gmail: ${error.message||'revisá la configuración OAuth'}`;
-        setStayStorageMessage('Gmail no está configurado en Supabase/Google. Mientras tanto podés pegar confirmaciones manualmente.',true);
-        console.error('Error al conectar Gmail:',error);
-      }
-    });
     cloudDb.auth.onAuthStateChange((_event,session)=>{
       setTimeout(()=>handleCloudSession(session),0);
     });
