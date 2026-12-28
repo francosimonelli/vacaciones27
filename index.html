@@ -321,6 +321,31 @@ a{color:inherit;}
 .flight-details{display:flex;gap:18px;font-size:.78rem;color:var(--ink-soft);flex-wrap:wrap;}
 .flight-details b{color:var(--ink);}
 .flight-date-badge{font-size:.75rem;color:var(--ink-faint);margin-left:auto;font-weight:600;}
+.flight-tools{margin-bottom:26px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;}
+.flight-tools summary{cursor:pointer;font-weight:800;}
+.flight-tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;}
+.flight-add-form,.gmail-import{background:var(--paper-dim);border:1px solid var(--line);border-radius:14px;padding:16px;}
+.flight-add-form h3,.gmail-import h3{font-size:1rem;margin-bottom:10px;}
+.flight-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.flight-add-form input,.gmail-import textarea{width:100%;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink);padding:9px 10px;font-family:inherit;font-size:.78rem;}
+.gmail-import p{color:var(--ink-soft);font-size:.76rem;line-height:1.5;margin-bottom:10px;}
+.gmail-import textarea{resize:vertical;}
+.gmail-actions{display:flex;align-items:center;gap:10px;margin-top:8px;}
+.gmail-actions span{font-size:.72rem;color:var(--ink-soft);}
+.gmail-import button,.flight-add-form button,.import-preview button{border:1px solid var(--line-strong);border-radius:8px;background:var(--deep);color:var(--deep-text);padding:9px 12px;font-size:.78rem;font-weight:800;}
+.gmail-import #gmailConnectButton{margin-bottom:10px;background:var(--teal);border-color:var(--teal);color:#fff;}
+.gmail-import #gmailParseButton{background:var(--card);color:var(--ink);}
+.flight-add-form button{margin-top:10px;background:var(--red);border-color:var(--red);color:#fff;}
+.import-preview{display:grid;gap:8px;margin-top:12px;}
+.import-preview-item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--paper-dim);border:1px solid var(--line);border-radius:10px;padding:10px 12px;}
+.import-preview-item b{font-size:.82rem;}
+.import-preview-item span{display:block;color:var(--ink-soft);font-size:.72rem;margin-top:3px;}
+.import-preview-item button{background:var(--teal);border-color:var(--teal);color:#fff;}
+.imported-bookings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;}
+.imported-booking{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;}
+.imported-booking b{display:block;font-size:.82rem;}
+.imported-booking p{color:var(--ink-soft);font-size:.72rem;line-height:1.5;margin-top:5px;}
+.custom-flight-remove,.imported-booking button{border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink);padding:6px 8px;font-size:.68rem;}
 
 /* ---------- GROUND TRANSPORT ---------- */
 .transport-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
@@ -336,7 +361,7 @@ a{color:inherit;}
 .transport-guide-card h3{font-size:.96rem;margin-bottom:7px;}
 .transport-guide-card p{font-size:.78rem;line-height:1.55;color:var(--ink-soft);}
 .transport-guide-tip{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:.72rem;font-weight:700;color:var(--ink);}
-@media(max-width:640px){.transport-grid{grid-template-columns:1fr;}.transport-guide{grid-template-columns:1fr;}}
+@media(max-width:640px){.transport-grid{grid-template-columns:1fr;}.transport-guide{grid-template-columns:1fr;}.flight-tools-grid{grid-template-columns:1fr;}.flight-form-grid{grid-template-columns:1fr;}.imported-bookings{grid-template-columns:1fr;}}
 
 /* ---------- RESERVATIONS ---------- */
 .res-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
@@ -641,7 +666,38 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
   <div class="wrap">
     <span class="section-num">04 — VUELOS</span>
     <div class="section-head"><h2>Flight tracker</h2><p class="section-sub">Los 8 tramos confirmados, tal como fueron reservados.</p></div>
+    <details class="flight-tools">
+      <summary>Agregar vuelos o importar una confirmación de Gmail</summary>
+      <div class="flight-tools-grid">
+        <form class="flight-add-form" id="flightAddForm">
+          <h3>Agregar tramo manual</h3>
+          <div class="flight-form-grid">
+            <input name="num" placeholder="N.º vuelo (ej. AC91)" maxlength="20" required>
+            <input name="date" placeholder="Fecha (ej. 25 ENE 2027)" maxlength="40" required>
+            <input name="from" placeholder="Origen IATA" maxlength="3" required>
+            <input name="to" placeholder="Destino IATA" maxlength="3" required>
+            <input name="dep" placeholder="Salida (ej. 16:45)" maxlength="20" required>
+            <input name="arr" placeholder="Llegada (ej. 05:50)" maxlength="20" required>
+            <input name="plane" placeholder="Avión (opcional)" maxlength="80">
+            <input name="dur" placeholder="Duración / nota" maxlength="80">
+          </div>
+          <button type="submit">Agregar vuelo</button>
+        </form>
+        <div class="gmail-import">
+          <h3>Importar desde Gmail</h3>
+          <p>Conectá Gmail para buscar confirmaciones recientes o pegá el texto de un mail manualmente.</p>
+          <button type="button" id="gmailConnectButton">Conectar Gmail</button>
+          <textarea id="gmailImportText" rows="7" placeholder="Pegá acá el texto del mail de la aerolínea, hotel, tour o reserva..."></textarea>
+          <div class="gmail-actions">
+            <button type="button" id="gmailParseButton">Revisar confirmación</button>
+            <span id="gmailImportStatus" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+      <div class="import-preview" id="importPreview"></div>
+    </details>
     <div id="flightsWrap"></div>
+    <div class="imported-bookings" id="importedBookings"></div>
   </div>
 </section>
 
@@ -1287,27 +1343,209 @@ try{
 ======================================================= */
 const flightsWrap = document.getElementById('flightsWrap');
 const badgeClass = {intl:'badge-intl', jp:'badge-jp', th:'badge-th'};
-FLIGHTS.forEach(g=>{
-  const block = document.createElement('div');
-  block.className='flight-group';
-  block.innerHTML = `<h3>${g.group} <span class="fl-badge ${badgeClass[g.badge]}">${g.badgeLabel}</span></h3>`;
-  g.legs.forEach(l=>{
-    const card = document.createElement('div');
-    card.className='flight-card';
-    card.innerHTML = `
-      <div class="flight-num">${l.num}</div>
-      <div class="flight-route">
-        <div class="flight-endpoint"><b>${l.from}</b><span>${l.dep}</span></div>
-        <div class="flight-arrow"></div>
-        <div class="flight-endpoint"><b>${l.to}</b><span>${l.arr}</span></div>
-      </div>
-      <div class="flight-details"><span><b>${l.plane}</b></span><span>${l.dur}</span></div>
-      <div class="flight-date-badge">${l.date}</div>
-    `;
-    block.appendChild(card);
+const customFlightKey='jpk2027_custom_flights';
+const importedBookingKey='jpk2027_imported_bookings';
+let customFlights=[];
+let importedBookings=[];
+try{ customFlights=JSON.parse(localStorage.getItem(customFlightKey)||'[]'); }catch(e){}
+try{ importedBookings=JSON.parse(localStorage.getItem(importedBookingKey)||'[]'); }catch(e){}
+if(!Array.isArray(customFlights)) customFlights=[];
+if(!Array.isArray(importedBookings)) importedBookings=[];
+
+function flightCardMarkup(l,custom=false){
+  return `<div class="flight-card">
+    <div class="flight-num">${esc(l.num||'Vuelo')}</div>
+    <div class="flight-route">
+      <div class="flight-endpoint"><b>${esc(l.from||'—')}</b><span>${esc(l.dep||'—')}</span></div>
+      <div class="flight-arrow"></div>
+      <div class="flight-endpoint"><b>${esc(l.to||'—')}</b><span>${esc(l.arr||'—')}</span></div>
+    </div>
+    <div class="flight-details"><span><b>${esc(l.plane||'Confirmar avión')}</b></span><span>${esc(l.dur||'Duración a confirmar')}</span></div>
+    <div class="flight-date-badge">${esc(l.date||'Fecha a confirmar')}</div>
+    ${custom?`<button type="button" class="custom-flight-remove" data-flight-id="${esc(l.id)}" aria-label="Eliminar vuelo">Eliminar</button>`:''}
+  </div>`;
+}
+function renderFlights(){
+  flightsWrap.innerHTML='';
+  FLIGHTS.forEach(g=>{
+    const block=document.createElement('div');
+    block.className='flight-group';
+    block.innerHTML=`<h3>${esc(g.group)} <span class="fl-badge ${badgeClass[g.badge]}">${esc(g.badgeLabel)}</span></h3>`;
+    g.legs.forEach(l=>{ block.insertAdjacentHTML('beforeend',flightCardMarkup(l,false)); });
+    flightsWrap.appendChild(block);
   });
-  flightsWrap.appendChild(block);
+  if(customFlights.length){
+    const block=document.createElement('div');
+    block.className='flight-group';
+    block.innerHTML='<h3>Vuelos agregados <span class="fl-badge badge-jp">Personal</span></h3>';
+    customFlights.forEach(l=>{ block.insertAdjacentHTML('beforeend',flightCardMarkup(l,true)); });
+    flightsWrap.appendChild(block);
+  }
+  flightsWrap.querySelectorAll('[data-flight-id]').forEach(button=>{
+    button.onclick=()=>{
+      customFlights=customFlights.filter(l=>l.id!==button.dataset.flightId);
+      localStorage.setItem(customFlightKey,JSON.stringify(customFlights));
+      renderFlights();
+    };
+  });
+  const importedWrap=document.getElementById('importedBookings');
+  importedWrap.innerHTML=importedBookings.map((item,index)=>`
+    <article class="imported-booking">
+      <b>${esc(item.title)}</b>
+      <p>${esc(item.details||'Confirmación importada')}<br>${esc(item.reference?`Referencia: ${item.reference}`:'')}</p>
+      <button type="button" data-remove-booking="${index}">Eliminar</button>
+    </article>`).join('');
+  importedWrap.querySelectorAll('[data-remove-booking]').forEach(button=>{
+    button.onclick=()=>{
+      importedBookings.splice(Number(button.dataset.removeBooking),1);
+      localStorage.setItem(importedBookingKey,JSON.stringify(importedBookings));
+      renderFlights();
+    };
+  });
+}
+renderFlights();
+
+document.getElementById('flightAddForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const fields=new FormData(event.currentTarget);
+  const leg={
+    id:`flight-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`,
+    num:String(fields.get('num')||'').trim().toUpperCase(),
+    date:String(fields.get('date')||'').trim(),
+    from:String(fields.get('from')||'').trim().toUpperCase(),
+    to:String(fields.get('to')||'').trim().toUpperCase(),
+    dep:String(fields.get('dep')||'').trim(),
+    arr:String(fields.get('arr')||'').trim(),
+    plane:String(fields.get('plane')||'').trim(),
+    dur:String(fields.get('dur')||'').trim()
+  };
+  if(!leg.num||!leg.date||leg.from.length!==3||leg.to.length!==3||!leg.dep||!leg.arr) return;
+  customFlights.push(leg);
+  localStorage.setItem(customFlightKey,JSON.stringify(customFlights));
+  event.currentTarget.reset();
+  renderFlights();
+  document.getElementById('gmailImportStatus').textContent='Vuelo agregado.';
 });
+
+function decodeBase64Url(value=''){
+  const base=value.replace(/-/g,'+').replace(/_/g,'/');
+  const padded=base.padEnd(base.length+(4-base.length%4)%4,'=');
+  try{ return decodeURIComponent(Array.prototype.map.call(atob(padded),char=>'%'+('00'+char.charCodeAt(0).toString(16)).slice(-2)).join('')); }catch(e){ return atob(padded); }
+}
+function plainTextFromPayload(payload){
+  if(!payload) return '';
+  if(payload.mimeType==='text/plain'&&payload.body?.data) return decodeBase64Url(payload.body.data);
+  if(payload.mimeType==='text/html'&&payload.body?.data){
+    const html=decodeBase64Url(payload.body.data);
+    const div=document.createElement('div');
+    div.innerHTML=html;
+    return div.textContent||div.innerText||'';
+  }
+  for(const part of payload.parts||[]) {
+    const text=plainTextFromPayload(part);
+    if(text) return text;
+  }
+  return '';
+}
+function messageHeader(headers=[],name=''){
+  const header=(headers||[]).find(item=>item.name?.toLowerCase()===name.toLowerCase());
+  return header?.value||'';
+}
+function parseConfirmationText(text){
+  const clean=text.replace(/\r/g,'').replace(/[ \t]+\n/g,'\n').trim();
+  const lower=clean.toLowerCase();
+  const flightNum=clean.match(/\b([A-Z]{2,3})\s*[-]?(\d{2,4})\b/i);
+  const route=clean.match(/\b([A-Z]{3})\s*(?:→|to|-)\s*([A-Z]{3})\b/i);
+  const times=[...clean.matchAll(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g)].map(match=>`${match[1].padStart(2,'0')}:${match[2]}`);
+  const date=clean.match(/\b(?:\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{1,2}\s+(?:ENE|FEB|MAR|APR|MAY|JUN|JUL|AGO|SEP|OCT|NOV|DIC)\s+\d{4})\b/i)?.[0]||'';
+  const reference=clean.match(/\b(?:confirmation|booking (?:reference|code)|locator|record locator|pnr)[^A-Z0-9]*([A-Z0-9]{5,12})\b/i)?.[1]||'';
+  const price=clean.match(/\b(?:USD|US\$|\$)\s*([\d,.]+)\b/i)?.[1]||'';
+  const firstLine=clean.split('\n').map(line=>line.trim()).find(line=>line&&line.length>3&&line.length<120)||'Confirmación importada';
+  const kind=flightNum||route||/flight|boarding|airline|vuelo/i.test(clean)?'flight':'booking';
+  return {kind,title:firstLine.slice(0,120),date,reference,price,details:clean.slice(0,500),flightNum:flightNum?`${flightNum[1].toUpperCase()}${flightNum[2]}`:'',route:route?[route[1].toUpperCase(),route[2].toUpperCase()]:null,dep:times[0]||'',arr:times[1]||'',lower};
+}
+let pendingImportResults=[];
+function showImportPreview(results){
+  const preview=document.getElementById('importPreview');
+  pendingImportResults=results;
+  preview.innerHTML=results.length?results.map((item,index)=>`
+    <div class="import-preview-item">
+      <div><b>${esc(item.title)}</b><span>${esc(item.kind==='flight'?'Vuelo':'Reserva')} · ${esc(item.date||'Fecha a confirmar')}${item.reference?` · Ref. ${esc(item.reference)}`:''}</span></div>
+      <button type="button" data-import-index="${index}">Agregar</button>
+    </div>`).join(''):'<p class="section-sub">No se encontraron datos claros. Revisá que el texto incluya vuelo, fecha, aeropuerto o código de reserva.</p>';
+  preview.querySelectorAll('[data-import-index]').forEach(button=>{
+    button.onclick=()=>{
+      const item=pendingImportResults[Number(button.dataset.importIndex)];
+      if(!item)return;
+      if(item.kind==='flight'){
+        if(item.flightNum&&item.route){
+          customFlights.push({id:`flight-import-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`,num:item.flightNum,date:item.date,from:item.route[0],to:item.route[1],dep:item.dep,arr:item.arr,plane:'',dur:''});
+          localStorage.setItem(customFlightKey,JSON.stringify(customFlights));
+        }else{
+          const form=document.getElementById('flightAddForm');
+          if(item.flightNum) form.elements.namedItem('num').value=item.flightNum;
+          if(item.route){ form.elements.namedItem('from').value=item.route[0]; form.elements.namedItem('to').value=item.route[1]; }
+          if(item.date) form.elements.namedItem('date').value=item.date;
+          if(item.dep) form.elements.namedItem('dep').value=item.dep;
+          if(item.arr) form.elements.namedItem('arr').value=item.arr;
+        }
+      }else{
+        importedBookings.push({title:item.title,details:item.details.slice(0,240),reference:item.reference,price:item.price,date:item.date,source:'Gmail'});
+        localStorage.setItem(importedBookingKey,JSON.stringify(importedBookings));
+      }
+      renderFlights();
+      document.getElementById('gmailImportStatus').textContent='Confirmación agregada.';
+    };
+  });
+}
+document.getElementById('gmailParseButton').addEventListener('click',()=>{
+  const text=document.getElementById('gmailImportText').value.trim();
+  if(!text){
+    document.getElementById('gmailImportStatus').textContent='Pegá una confirmación primero.';
+    showImportPreview([]);
+    return;
+  }
+  document.getElementById('gmailImportStatus').textContent='Revisión lista.';
+  showImportPreview([parseConfirmationText(text)]);
+});
+
+async function scanGmail(){
+  if(!gmailProviderToken){
+    document.getElementById('gmailImportStatus').textContent='Conectá Gmail primero o pegá el texto manualmente.';
+    return;
+  }
+  const status=document.getElementById('gmailImportStatus');
+  status.textContent='Buscando confirmaciones recientes...';
+  try{
+    const query=encodeURIComponent('newer_than:365d (subject:(confirmation OR itinerary OR booking OR reservation) OR subject:(vuelo OR reserva))');
+    const list=await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${query}&maxResults=25`,{headers:{Authorization:`Bearer ${gmailProviderToken}`}});
+    if(!list.ok) throw new Error(`Gmail respondió ${list.status}`);
+    const data=await list.json();
+    if(!data.messages?.length){
+      status.textContent='No se encontraron confirmaciones recientes.';
+      showImportPreview([]);
+      return;
+    }
+    const results=[];
+    for(const message of data.messages.slice(0,12)){
+      const response=await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(message.id)}?format=full`,{headers:{Authorization:`Bearer ${gmailProviderToken}`}});
+      if(!response.ok) continue;
+      const detail=await response.json();
+      const subject=messageHeader(detail.payload?.headers,'Subject');
+      const from=messageHeader(detail.payload?.headers,'From');
+      const text=plainTextFromPayload(detail.payload);
+      if(!text&&subject) continue;
+      const parsed=parseConfirmationText(`${subject}\n${from}\n${text}`);
+      parsed.title=subject||parsed.title;
+      results.push(parsed);
+    }
+    status.textContent=`${results.length} confirmaciones encontradas. Revisá antes de agregar.`;
+    showImportPreview(results);
+  }catch(error){
+    status.textContent=`No se pudo leer Gmail: ${error.message||'permiso insuficiente'}`;
+    console.error('Error leyendo Gmail:',error);
+  }
+}
 
 const transportGrid=document.getElementById('transportGrid');
 GROUND_TRANSPORT.forEach(item=>{
@@ -1354,6 +1592,8 @@ const SUPABASE_ANON_KEY='sb_publishable_9sOQErLQP3dqai69WhkXow_DWdX-auk';
 let stayState={};
 let editingStay=null;
 let cloudDb=null, cloudUser=null, cloudReady=false, cloudLoadGeneration=0, cloudSaveVersion=0;
+let gmailProviderToken=null;
+let gmailAutoScanDone=false;
 let cloudSaveQueue=Promise.resolve();
 function setStayStorageMessage(message,isError=false){
   const el=document.getElementById('stayStorageState');
@@ -2370,6 +2610,11 @@ async function loadCloudData(user,generation){
 
 async function handleCloudSession(session){
   const user=session?.user||null;
+  gmailProviderToken=session?.provider_token||gmailProviderToken;
+  if(session?.provider_token&&!gmailAutoScanDone){
+    gmailAutoScanDone=true;
+    setTimeout(()=>{ if(typeof scanGmail==='function') scanGmail(); },800);
+  }
   if(!user){
     cloudLoadGeneration++;
     cloudUser=null;
@@ -2395,6 +2640,29 @@ if(!SUPABASE_URL.includes('YOUR_PROJECT_ID')&&!SUPABASE_ANON_KEY.includes('YOUR_
   }else{
     cloudDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
     setCloudControlsEnabled(false);
+    document.getElementById('gmailConnectButton').addEventListener('click',async()=>{
+      const status=document.getElementById('gmailImportStatus');
+      if(gmailProviderToken){
+        await scanGmail();
+        return;
+      }
+      status.textContent='Abriendo autorización de Google...';
+      try{
+        const {error}=await cloudDb.auth.signInWithOAuth({
+          provider:'google',
+          options:{
+            redirectTo:window.location.href.split('#')[0],
+            scopes:'https://www.googleapis.com/auth/gmail.readonly',
+            queryParams:{access_type:'offline',prompt:'consent'}
+          }
+        });
+        if(error) throw error;
+      }catch(error){
+        status.textContent=`No se pudo conectar Gmail: ${error.message||'revisá la configuración OAuth'}`;
+        setStayStorageMessage('Gmail no está configurado en Supabase/Google. Mientras tanto podés pegar confirmaciones manualmente.',true);
+        console.error('Error al conectar Gmail:',error);
+      }
+    });
     cloudDb.auth.onAuthStateChange((_event,session)=>{
       setTimeout(()=>handleCloudSession(session),0);
     });
