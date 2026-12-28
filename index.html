@@ -330,7 +330,13 @@ a{color:inherit;}
 .transport-mode{font-size:.7rem;font-weight:700;color:var(--teal);background:var(--teal-dim);border-radius:99px;padding:4px 10px;}
 .transport-card h3{font-size:1rem;margin-bottom:6px;}
 .transport-detail{font-size:.82rem;color:var(--ink-soft);line-height:1.55;margin-top:8px;}
-@media(max-width:640px){.transport-grid{grid-template-columns:1fr;}}
+.transport-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;}
+.transport-guide-card{display:grid;grid-template-columns:44px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;}
+.transport-guide-icon{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--teal-dim);font-size:1.15rem;}
+.transport-guide-card h3{font-size:.96rem;margin-bottom:7px;}
+.transport-guide-card p{font-size:.78rem;line-height:1.55;color:var(--ink-soft);}
+.transport-guide-tip{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:.72rem;font-weight:700;color:var(--ink);}
+@media(max-width:640px){.transport-grid{grid-template-columns:1fr;}.transport-guide{grid-template-columns:1fr;}}
 
 /* ---------- RESERVATIONS ---------- */
 .res-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
@@ -645,6 +651,40 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
     <span class="section-num">05 — TRENES Y TRASLADOS</span>
     <div class="section-head"><h2>Transporte terrestre</h2><p class="section-sub">Trenes, buses, barco y conexiones a aeropuertos. Los vuelos están en su sección aparte.</p></div>
     <div class="transport-grid" id="transportGrid"></div>
+    <div class="transport-guide">
+      <article class="transport-guide-card">
+        <span class="transport-guide-icon">💳</span>
+        <div>
+          <h3>Tarjetas IC: Suica / PASMO / ICOCA</h3>
+          <p>Una tarjeta sirve para trenes locales, metro, buses y muchos comercios. Suica se compra en Tokyo; PASMO funciona igual y ICOCA es útil en Kansai. También pueden usar Mobile Suica o una tarjeta física.</p>
+          <span class="transport-guide-tip">Para nuestro viaje conviene tener una tarjeta IC por persona.</span>
+        </div>
+      </article>
+      <article class="transport-guide-card">
+        <span class="transport-guide-icon">🚄</span>
+        <div>
+          <h3>Tokaido y Hokuriku Shinkansen</h3>
+          <p>El Tokaido une Tokyo/Shinagawa con Kyoto; el Hokuriku une Tokyo con Nagano. Reservar asiento para equipaje voluminoso y revisar si una reserva incluye la zona asignada para maletas.</p>
+          <span class="transport-guide-tip">No usar las tarjetas IC: las reservas de shinkansen se pagan aparte.</span>
+        </div>
+      </article>
+      <article class="transport-guide-card">
+        <span class="transport-guide-icon">🧳</span>
+        <div>
+          <h3>Equipaje grande en tren</h3>
+          <p>En algunos shinkansen existen zonas traseras con soporte para maletas grandes. Si supera las medidas permitidas, conviene reservar un asiento junto a ese espacio o enviar el equipaje por takkyubin.</p>
+          <span class="transport-guide-tip">Confirmar reglas al comprar el asiento, especialmente en el Tokaido.</span>
+        </div>
+      </article>
+      <article class="transport-guide-card">
+        <span class="transport-guide-icon">📱</span>
+        <div>
+          <h3>Apps y planificación diaria</h3>
+          <p>Usar Japan Transit Planner, NAVITIME o Google Maps con horarios locales. Descargar rutas sin conexión cuando se viaje a zonas rurales como Yudanaka o Kawaguchiko.</p>
+          <span class="transport-guide-tip">Revisar horarios 24 horas antes, sobre todo con nieve o clima extremo.</span>
+        </div>
+      </article>
+    </div>
   </div>
 </section>
 
