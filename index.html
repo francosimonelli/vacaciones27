@@ -866,7 +866,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
 <script>
 const PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const esc = t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-window.JPK_GMAIL_OAUTH_READY=false;
+window.JPK_GMAIL_OAUTH_READY=true;
 document.querySelectorAll('.navlinks button, .bottomnav button').forEach(button=>{
   button.addEventListener('click',event=>{
     event.preventDefault();
