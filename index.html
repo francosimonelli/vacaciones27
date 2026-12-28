@@ -325,6 +325,11 @@ a{color:inherit;}
 .flight-details b{color:var(--ink);}
 .flight-date-badge{font-size:.75rem;color:var(--ink-faint);margin-left:auto;font-weight:600;}
 .flight-tools{margin-bottom:26px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;}
+.flight-gmail-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-6px 0 16px;padding:12px 14px;border:1px solid var(--teal-dim);border-radius:12px;background:var(--teal-dim);}
+.flight-gmail-bar div{display:grid;gap:2px;}
+.flight-gmail-bar b{font-size:.82rem;}
+.flight-gmail-bar span{font-size:.72rem;color:var(--ink-soft);}
+.flight-gmail-bar button{border:1px solid var(--teal);border-radius:8px;background:var(--teal);color:#fff;padding:9px 12px;font-size:.76rem;font-weight:800;}
 .flight-tools summary{cursor:pointer;font-weight:800;}
 .flight-tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;}
 .flight-add-form,.gmail-import{background:var(--paper-dim);border:1px solid var(--line);border-radius:14px;padding:16px;}
@@ -674,6 +679,13 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
   <div class="wrap">
     <span class="section-num">04 — VUELOS</span>
     <div class="section-head"><h2>Flight tracker</h2><p class="section-sub">Los 8 tramos confirmados, tal como fueron reservados.</p></div>
+    <div class="flight-gmail-bar">
+      <div>
+        <b>Confirmaciones de Gmail</b>
+        <span>Conectar o volver a pedir permisos de lectura</span>
+      </div>
+      <button type="button" id="gmailQuickReconnectButton">Reconectar Gmail</button>
+    </div>
     <details class="flight-tools">
       <summary>Agregar vuelos o importar una confirmación de Gmail</summary>
       <div class="flight-tools-grid">
@@ -1467,7 +1479,7 @@ document.getElementById('flightAddForm').addEventListener('submit',event=>{
 document.getElementById('gmailConnectButton').addEventListener('click',async()=>{
   const status=document.getElementById('gmailImportStatus');
   if(gmailProviderToken){
-    await scanGmail();
+    document.getElementById('gmailReconnectButton').click();
     return;
   }
   if(!window.JPK_GMAIL_OAUTH_READY){
@@ -1517,6 +1529,9 @@ document.getElementById('gmailConnectButton').addEventListener('click',async()=>
               include_granted_scopes:'true'
             }
           }
+        });
+        document.getElementById('gmailQuickReconnectButton').addEventListener('click',()=>{
+          document.getElementById('gmailReconnectButton').click();
         });
         if(error) throw error;
       }catch(error){
@@ -2708,6 +2723,12 @@ async function loadCloudData(user,generation){
 async function handleCloudSession(session){
   const user=session?.user||null;
   gmailProviderToken=session?.provider_token||gmailProviderToken;
+  if(gmailProviderToken){
+    document.getElementById('gmailConnectButton').textContent='Reconectar Gmail';
+    document.getElementById('gmailQuickReconnectButton').textContent='Reconectar Gmail';
+  }else{
+    document.getElementById('gmailConnectButton').textContent='Conectar Gmail';
+  }
   if(session?.provider_token&&!gmailAutoScanDone){
     gmailAutoScanDone=true;
     setTimeout(()=>{ if(typeof scanGmail==='function') scanGmail(); },800);
