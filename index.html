@@ -369,6 +369,12 @@ a{color:inherit;}
 .document-privacy b{font-size:.86rem;}
 .document-privacy p{margin-top:7px;color:var(--ink-soft);font-size:.76rem;line-height:1.55;}
 .document-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.shared-trip-bar{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:12px 14px;background:var(--teal-dim);border:1px solid var(--teal-dim);border-radius:12px;}
+.shared-trip-bar div{display:grid;gap:2px;flex:1;}
+.shared-trip-bar b{font-size:.82rem;}
+.shared-trip-bar span{font-size:.68rem;color:var(--ink-soft);}
+.shared-trip-bar input{width:270px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink);padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:.68rem;}
+.shared-trip-bar button{border:1px solid var(--teal);border-radius:8px;background:var(--teal);color:#fff;padding:8px 10px;font-size:.68rem;font-weight:800;}
 .document-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;}
 .document-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;}
 .document-card h3{font-size:.88rem;overflow-wrap:anywhere;}
@@ -826,6 +832,15 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
   <div class="wrap">
     <span class="section-num">07 — DOCUMENTOS ELECTRÓNICOS</span>
     <div class="section-head"><h2>Boarding passes y reservas</h2><p class="section-sub">Guardá archivos electrónicos para tenerlos disponibles sin buscar cada mail. Con sesión iniciada se sincronizan de forma privada entre dispositivos.</p></div>
+    <div class="shared-trip-bar">
+      <div>
+        <b>Sin login · código del viaje</b>
+        <span id="sharedTripHint">El código secreto permite compartir este viaje entre dispositivos.</span>
+      </div>
+      <input id="sharedTripKey" aria-label="Código secreto del viaje" maxlength="36" placeholder="Código secreto">
+      <button type="button" id="sharedTripCopy">Copiar código</button>
+      <button type="button" id="sharedTripJoin">Usar código</button>
+    </div>
     <div class="document-tools">
       <form id="documentAddForm">
         <label for="documentFile">Archivo</label>
