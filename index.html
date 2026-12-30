@@ -92,8 +92,8 @@ a{color:inherit;}
   border-bottom:1px solid var(--line);
 }
 .topnav-inner{
-  max-width:var(--maxw);margin:0 auto;padding:14px 28px;
-  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  max-width:var(--maxw);margin:0 auto;padding:12px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
 }
 .brand{display:flex;align-items:center;gap:10px;font-family:'Shippori Mincho',serif;font-weight:600;font-size:1.05rem;}
 .brand .stamp{
@@ -117,10 +117,10 @@ a{color:inherit;}
 }
 :root[data-theme="light"] .theme-switch .theme-track{background:var(--gold);}
 :root[data-theme="light"] .theme-switch .theme-track i{transform:translateX(12px);}
-.navlinks{display:flex;gap:6px;flex:1;justify-content:flex-end;overflow-x:auto;white-space:nowrap;scrollbar-width:none;}
+.navlinks{display:flex;gap:4px;flex:0 1 auto;min-width:0;justify-content:flex-start;overflow-x:auto;white-space:nowrap;scrollbar-width:none;}
 .navlinks::-webkit-scrollbar{display:none;}
 .navlinks button{border:none;background:none;font-family:inherit;flex:0 0 auto;
-  font-size:.86rem;color:var(--ink-soft);text-decoration:none;padding:8px 13px;border-radius:99px;
+  font-size:.8rem;color:var(--ink-soft);text-decoration:none;padding:6px 10px;border-radius:99px;
   transition:.2s;font-weight:500;
 }
 .navlinks button:hover{background:var(--paper-dim);color:var(--ink);}
@@ -432,11 +432,12 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
   background:rgba(5,11,16,0.92);backdrop-filter:blur(14px);
   border-top:1px solid var(--line-strong);padding:8px 4px calc(8px + env(safe-area-inset-bottom));
 }
-@media(max-width:900px){.bottomnav{display:flex;justify-content:space-around;}}
-.bottomnav{overflow-x:auto;}
+@media(max-width:900px){.bottomnav{display:flex;justify-content:flex-start;}}
+.bottomnav{overflow-x:auto;scrollbar-width:none;}
+.bottomnav::-webkit-scrollbar{display:none;}
 .bottomnav button{border:none;background:none;font-family:inherit;
   display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--ink-faint);
-  font-size:.62rem;font-weight:600;padding:4px 6px;flex:0 0 auto;
+  font-size:.62rem;font-weight:600;padding:4px 6px;flex:0 0 auto;min-width:58px;
 }
 .bottomnav button .bi{font-size:1.15rem;}
 .bottomnav button.active{color:var(--red);}
@@ -859,7 +860,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
 <!-- ============ RESERVATIONS ============ -->
 <section class="section" id="reservations">
   <div class="wrap">
-    <span class="section-num">07 — RESERVAS</span>
+    <span class="section-num">08 — RESERVAS</span>
     <div class="section-head"><h2>Excursiones y actividades</h2><p class="section-sub">Agregá operadores, enlaces, precios y estado de cada reserva. Se guarda junto con los alojamientos en la nube y en el HTML.</p></div>
     <div class="stay-summary activity-summary" id="activitySummary" aria-live="polite"></div>
     <div id="activityBlocks"></div>
@@ -883,7 +884,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
 <!-- ============ BUDGET ============ -->
 <section class="section" id="budget">
   <div class="wrap">
-    <span class="section-num">08 — PRESUPUESTO</span>
+    <span class="section-num">09 — PRESUPUESTO</span>
     <div class="section-head"><h2>Gastos del viaje</h2><p class="section-sub">Estimaciones y gasto real en USD. Se guardan automáticamente en este navegador.</p></div>
     <div class="budget-summary" id="budgetSummary"></div>
     <div class="budget-list" id="budgetList"></div>
@@ -893,7 +894,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
 <!-- ============ PACKING ============ -->
 <section class="section" id="packing">
   <div class="wrap">
-    <span class="section-num">09 — EQUIPAJE</span>
+    <span class="section-num">10 — EQUIPAJE</span>
     <div class="section-head"><h2>Checklist de equipaje</h2><p class="section-sub">Llevá registro de lo que ya está preparado para salir.</p></div>
     <div class="packing-summary" id="packingSummary"></div>
     <div class="packing-grid" id="packingGrid"></div>
@@ -903,7 +904,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
 <!-- ============ WEATHER ============ -->
 <section class="section" id="weather">
   <div class="wrap">
-    <span class="section-num">10 — CLIMA</span>
+    <span class="section-num">11 — CLIMA</span>
     <div class="section-head"><h2>Condiciones por zona</h2><p class="section-sub">Sin API en vivo — referencia general para planificar.</p></div>
     <div class="weather-grid" id="weatherGrid"></div>
     <div class="weather-alerts" id="weatherAlerts"></div>
@@ -929,6 +930,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
   <button type="button" data-nav="reservations"><span class="bi">✅</span>Reservas</button>
   <button type="button" data-nav="budget"><span class="bi">💳</span>Presup.</button>
   <button type="button" data-nav="packing"><span class="bi">🧳</span>Equipaje</button>
+  <button type="button" data-nav="weather"><span class="bi">🌦️</span>Clima</button>
 </nav>
 
 <script>
@@ -1808,7 +1810,7 @@ try{
 }
 function saveStays(){
   if(!cloudReady){
-    setStayStorageMessage('Conectá la cuenta y esperá a que carguen los datos antes de editar.',true);
+    setStayStorageMessage('Esperá a que carguen los datos de la nube antes de editar.',true);
     return false;
   }
   lsSet(DIRTY_KEY,'1');
@@ -2368,7 +2370,7 @@ document.getElementById('stayBlocks').addEventListener('submit',e=>{
   if(!form.matches('.stay-form,.stay-edit-form')) return;
   e.preventDefault();
   if(!cloudReady){
-    setStayStorageMessage('Iniciá sesión y esperá a que la nube cargue antes de guardar cambios.',true);
+    setStayStorageMessage('Esperá a que carguen los datos de la nube antes de guardar cambios.',true);
     return;
   }
   const id=form.matches('.stay-form')?form.dataset.form:form.dataset.editForm;
@@ -2406,7 +2408,7 @@ document.getElementById('stayBlocks').addEventListener('submit',e=>{
 document.getElementById('stayBlocks').addEventListener('click',e=>{
   const t=e.target.closest('[data-act]'); if(!t) return;
   if(!cloudReady){
-    setStayStorageMessage('Iniciá sesión para editar alojamientos.',true);
+    setStayStorageMessage('Esperá a que carguen los datos de la nube para editar alojamientos.',true);
     return;
   }
   const id=t.dataset.b, list=stayState[id]||[];
@@ -2429,7 +2431,7 @@ document.getElementById('stayBlocks').addEventListener('click',e=>{
 document.getElementById('stayBlocks').addEventListener('change',e=>{
   const t=e.target.closest('[data-act="status"]'); if(!t) return;
   if(!cloudReady){
-    setStayStorageMessage('Iniciá sesión para guardar cambios.',true);
+    setStayStorageMessage('Esperá a que carguen los datos de la nube para guardar cambios.',true);
     renderStays();
     return;
   }
@@ -2572,7 +2574,7 @@ RESERVATIONS.forEach((r,i)=>{
   item.innerHTML = `<div class="res-check">✓</div><span class="txt">${r.t}</span><span class="tag-region">${r.r}</span>`;
   item.onclick = ()=>{
     if(!cloudReady){
-      setStayStorageMessage('Iniciá sesión para guardar cambios en el checklist.',true);
+      setStayStorageMessage('Esperá a que carguen los datos de la nube para guardar cambios en el checklist.',true);
       return;
     }
     resState[key] = !resState[key];
@@ -2631,7 +2633,7 @@ function renderActivities(){
 }
 function saveActivities(){
   if(!cloudReady){
-    setStayStorageMessage('Iniciá sesión y esperá a que carguen los datos antes de editar actividades.',true);
+    setStayStorageMessage('Esperá a que carguen los datos de la nube antes de editar actividades.',true);
     return false;
   }
   resState[ACTIVITY_STATE_KEY]=activityState;
@@ -2671,7 +2673,7 @@ function activityFromForm(form,id,status='idea'){
 document.getElementById('activityAddForm').addEventListener('submit',event=>{
   event.preventDefault();
   if(!cloudReady){
-    setStayStorageMessage('Iniciá sesión para agregar actividades.',true);
+    setStayStorageMessage('Esperá a que carguen los datos de la nube para agregar actividades.',true);
     return;
   }
   const activity=activityFromForm(event.currentTarget,`activity-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`);
@@ -2686,7 +2688,7 @@ activityBlocks.addEventListener('submit',event=>{
   if(!form.matches('.activity-edit-form')) return;
   event.preventDefault();
   if(!cloudReady){
-    setStayStorageMessage('Iniciá sesión para editar actividades.',true);
+    setStayStorageMessage('Esperá a que carguen los datos de la nube para editar actividades.',true);
     return;
   }
   const index=activityState.findIndex(activity=>activity.id===form.dataset.editActivity);
@@ -2702,7 +2704,7 @@ activityBlocks.addEventListener('click',event=>{
   const button=event.target.closest('[data-activity-action]');
   if(!button) return;
   if(!cloudReady){
-    setStayStorageMessage('Iniciá sesión para editar actividades.',true);
+    setStayStorageMessage('Esperá a que carguen los datos de la nube para editar actividades.',true);
     return;
   }
   const index=activityState.findIndex(activity=>activity.id===button.dataset.activityId);
@@ -2725,7 +2727,7 @@ activityBlocks.addEventListener('change',event=>{
   const select=event.target.closest('[data-activity-status]');
   if(!select) return;
   if(!cloudReady){
-    setStayStorageMessage('Iniciá sesión para cambiar el estado de las actividades.',true);
+    setStayStorageMessage('Esperá a que carguen los datos de la nube para cambiar el estado de las actividades.',true);
     renderActivities();
     return;
   }
