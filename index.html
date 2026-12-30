@@ -883,8 +883,8 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
       <input class="f-notes" name="notes" aria-label="Notas" placeholder="Notas (horario, punto de encuentro...)" maxlength="500">
       <button type="submit">Agregar actividad</button>
     </form>
-    <details class="reservation-checklist">
-      <summary>Checklist general de reservas y logística</summary>
+    <details class="reservation-checklist" open>
+      <summary>Checklist general de reservas, transporte y logística</summary>
       <div class="res-list" id="resList"></div>
     </details>
   </div>
@@ -1227,20 +1227,25 @@ const GROUND_TRANSPORT = [
 
 const RESERVATIONS = [
  {t:'Hotel Keihan Asakusa (27–30 ENE) y Ueno Urban Hotel Annex (31 ENE–1 FEB)',r:'Japón'},
- {t:'Shinkansen Ueno → Nagano + Nagaden a Yudanaka (30 ENE)',r:'Japón'},
+ {t:'Shinkansen Ueno → Nagano (30 ENE) — reservar en JR-EAST + Nagaden en el lugar',r:'Japón'},
  {t:'Minshuku Miyama, Yamanouchi (30–31 ENE)',r:'Japón'},
- {t:'Nagaden + bus a Jigokudani Monkey Park (31 ENE)',r:'Japón'},
- {t:'Shinkansen Nagano → Ueno (31 ENE)',r:'Japón'},
- {t:'Shibuya Sky',r:'Japón'},
- {t:'Transporte Fuji / Kawaguchiko (16 FEB; 17 FEB de repuesto)',r:'Japón'},
- {t:'teamLab (opcional)',r:'Japón'},
- {t:'Shinkansen Shinagawa → Kyoto (10 FEB, después de las 10:30)',r:'Japón'},
+ {t:'Nagaden + bus a Jigokudani Monkey Park (31 ENE) — en el lugar (efectivo)',r:'Japón'},
+ {t:'Shinkansen Nagano → Ueno (31 ENE) — reservar en JR-EAST',r:'Japón'},
+ {t:'Shibuya Sky (29 ENE) — reservar horario al atardecer',r:'Japón'},
+ {t:'Transporte Fuji / Kawaguchiko (16 FEB; 17 FEB respaldo) — Highwaybus o JR-EAST',r:'Japón'},
+ {t:'teamLab (opcional) — reservar entrada con horario',r:'Japón'},
+ {t:'Shinkansen Shinagawa → Kyoto (10 FEB, post 10:30) — reservar en SmartEX',r:'Japón'},
  {t:'M\'s Hotel Kyoto Station Taruya (10–14 FEB)',r:'Japón'},
- {t:'Shinkansen Kyoto → Tokyo (14 FEB)',r:'Japón'},
+ {t:'Shinkansen Kyoto → Tokyo (14 FEB) — reservar en SmartEX (lado E)',r:'Japón'},
  {t:'inninn HOTEL UENO (14–18 FEB)',r:'Japón'},
- {t:'Tour de islas Krabi (Phi Phi / Hong)',r:'Tailandia'},
+ {t:'Tour de islas Krabi (4 Islas / Hong / Phi Phi)',r:'Tailandia'},
  {t:'Palm Paradise, Ao Nang Beach (2–9 FEB)',r:'Tailandia'},
- {t:'Traslado Railay (barco)',r:'Tailandia'},
+ {t:'Traslado Railay (barco longtail, 6 FEB) — en el lugar (efectivo THB)',r:'Tailandia'},
+ {t:'Tarjeta IC Suica / PASMO (Apple Wallet o Welcome Suica en Haneda T3)',r:'Japón'},
+ {t:'Traslado aeropuerto de Krabi → Palm Paradise (mostrador, Grab o hotel)',r:'Tailandia'},
+ {t:'eSIM / datos móviles para Japón y Tailandia',r:'General'},
+ {t:'Seguro de viaje (Master Assist)',r:'General'},
+ {t:'Visit Japan Web + requisitos de escala Canadá (eTA) y Tailandia',r:'General'},
 ];
 
 const ACTIVITY_STATE_KEY='__activities';
