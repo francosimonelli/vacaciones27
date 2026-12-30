@@ -796,10 +796,10 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
 <section class="section" id="stays">
   <div class="wrap">
     <span class="section-num">06 — ALOJAMIENTOS</span>
-    <div class="section-head"><h2>Dónde dormir</h2><p class="section-sub">Cargá, editá o quitá opciones y marcalas como idea, preseleccionada o reservada. Al iniciar sesión, alojamientos, actividades y checklist se guardan en la nube y aparecen en tus otros dispositivos.</p></div>
+    <div class="section-head"><h2>Dónde dormir</h2><p class="section-sub">Cargá, editá o quitá opciones y marcalas como idea, preseleccionada o reservada. Alojamientos, actividades y checklist se guardan y sincronizan automáticamente en la nube.</p></div>
     <div class="stay-summary" id="staySummary" aria-live="polite"></div>
     <div class="stay-tools">
-      <form id="cloudAuthForm" class="cloud-auth-form">
+      <form id="cloudAuthForm" class="cloud-auth-form" hidden>
         <label for="cloudEmail">Email</label>
         <input id="cloudEmail" name="email" type="email" autocomplete="username" required placeholder="tu@email.com">
         <label for="cloudPassword">Contraseña</label>
@@ -807,15 +807,15 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
         <button type="submit" id="cloudSignIn">Iniciar sesión</button>
         <button type="button" id="cloudSignUp">Crear cuenta</button>
         <button type="button" id="cloudSignOut" hidden>Cerrar sesión</button>
-        <button type="button" id="cloudRetry" hidden>Reintentar guardado</button>
         <span id="cloudUser" hidden></span>
       </form>
+      <button type="button" id="cloudRetry" hidden>Reintentar guardado</button>
       <button type="button" id="staySaveHtml" class="primary">💾 Guardar en el HTML</button>
       <button type="button" id="stayExport">Exportar datos</button>
       <button type="button" id="stayImport">Importar datos</button>
       <input type="file" id="stayImportFile" accept=".json,application/json" hidden>
-      <span class="note">Iniciá sesión para guardar alojamientos, actividades y checklist en la nube y acceder desde otros dispositivos. «Guardar en el HTML» descarga una copia independiente. <b id="staySaveState"></b></span>
-      <span class="stay-storage-state" id="stayStorageState" role="status" aria-live="polite">Las modificaciones quedan solo en este navegador hasta configurar la nube e iniciar sesión.</span>
+      <span class="note">Alojamientos, actividades y checklist se guardan automáticamente en la nube sin iniciar sesión. «Guardar en el HTML» descarga una copia independiente. <b id="staySaveState"></b></span>
+      <span class="stay-storage-state" id="stayStorageState" role="status" aria-live="polite">Conectando con la nube…</span>
     </div>
     <div id="stayBlocks"></div>
   </div>
@@ -2876,6 +2876,7 @@ window.addEventListener('scroll',()=>{
    SUPABASE: persistence shared across devices
 ======================================================= */
 function updateCloudAuthUI(){
+  const authForm=document.getElementById('cloudAuthForm');
   const emailInput=document.getElementById('cloudEmail');
   const passwordInput=document.getElementById('cloudPassword');
   const signIn=document.getElementById('cloudSignIn');
@@ -2884,6 +2885,7 @@ function updateCloudAuthUI(){
   const retry=document.getElementById('cloudRetry');
   const userLabel=document.getElementById('cloudUser');
   const signedIn=!!cloudUser;
+  if(authForm) authForm.hidden=!signedIn;
   emailInput.hidden=signedIn;
   passwordInput.hidden=signedIn;
   document.querySelector('label[for="cloudEmail"]').hidden=signedIn;
