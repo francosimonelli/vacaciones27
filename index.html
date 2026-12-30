@@ -384,11 +384,18 @@ a{color:inherit;}
 .transport-mode{font-size:.7rem;font-weight:700;color:var(--teal);background:var(--teal-dim);border-radius:99px;padding:4px 10px;}
 .transport-card h3{font-size:1rem;margin-bottom:6px;}
 .transport-detail{font-size:.82rem;color:var(--ink-soft);line-height:1.55;margin-top:8px;}
+.transport-booking{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:.74rem;color:var(--ink-soft);line-height:1.45;}
+.transport-badge{font-size:.66rem;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap;}
+.transport-badge.advance{background:rgba(192,70,58,.18);color:#ff8f84;}
+.transport-badge.suica{background:var(--green-dim);color:#7fb394;}
+.transport-badge.local{background:var(--gold-dim);color:var(--gold);}
+.transport-booking a{color:var(--teal);font-weight:700;text-decoration:none;border-bottom:1px solid currentColor;}
 .transport-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;}
 .transport-guide-card{display:grid;grid-template-columns:44px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;}
 .transport-guide-icon{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--teal-dim);font-size:1.15rem;}
 .transport-guide-card h3{font-size:.96rem;margin-bottom:7px;}
 .transport-guide-card p{font-size:.78rem;line-height:1.55;color:var(--ink-soft);}
+.transport-guide-card a{color:var(--teal);font-weight:700;text-decoration:none;border-bottom:1px solid currentColor;}
 .transport-guide-tip{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:.72rem;font-weight:700;color:var(--ink);}
 @media(max-width:640px){.transport-grid{grid-template-columns:1fr;}.transport-guide{grid-template-columns:1fr;}.flight-tools-grid{grid-template-columns:1fr;}.flight-form-grid{grid-template-columns:1fr;}.imported-bookings{grid-template-columns:1fr;}.document-tools{grid-template-columns:1fr;}#documentAddForm{grid-template-columns:1fr;}.document-grid{grid-template-columns:1fr;}}
 
@@ -761,16 +768,18 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
         <span class="transport-guide-icon">💳</span>
         <div>
           <h3>Tarjetas IC: Suica / PASMO / ICOCA</h3>
-          <p>Una tarjeta sirve para trenes locales, metro, buses y muchos comercios. Suica se compra en Tokyo; PASMO funciona igual y ICOCA es útil en Kansai. También pueden usar Mobile Suica o una tarjeta física.</p>
-          <span class="transport-guide-tip">Para nuestro viaje conviene tener una tarjeta IC por persona.</span>
+          <p>Sirven para trenes locales, metro, buses urbanos, Keikyu, Tokyo Monorail y muchos comercios. En iPhone se agrega directo en <b>Apple Wallet → Suica/PASMO</b> (carga con tarjeta extranjera). Física: en máquinas <b>JR / Welcome Suica</b> al llegar a Haneda T3.</p>
+          <span class="transport-guide-tip">Una tarjeta IC por persona. No sirve para asientos de shinkansen.</span>
         </div>
       </article>
       <article class="transport-guide-card">
         <span class="transport-guide-icon">🚄</span>
         <div>
-          <h3>Tokaido y Hokuriku Shinkansen</h3>
-          <p>El Tokaido une Tokyo/Shinagawa con Kyoto; el Hokuriku une Tokyo con Nagano. Reservar asiento para equipaje voluminoso y revisar si una reserva incluye la zona asignada para maletas.</p>
-          <span class="transport-guide-tip">No usar las tarjetas IC: las reservas de shinkansen se pagan aparte.</span>
+          <h3>Dónde comprar cada shinkansen y bus</h3>
+          <p><b>Hokuriku (Tokyo/Ueno ↔ Nagano):</b> <a href="https://www.eki-net.com/en/jreast-train-reservation/Top/Index" target="_blank" rel="noopener">JR-EAST Train Reservation</a>.<br>
+          <b>Tokaido (Shinagawa ↔ Kyoto ↔ Tokyo):</b> <a href="https://smart-ex.jp/en/index.php" target="_blank" rel="noopener">SmartEX</a> (asiento lado E para ver el Fuji).<br>
+          <b>Kawaguchiko:</b> <a href="https://www.highwaybus.com/gp/inbound/index" target="_blank" rel="noopener">Highwaybus</a> (bus directo) o Fuji Excursion en JR-EAST.</p>
+          <span class="transport-guide-tip">Se pueden comprar online desde ~30 días antes o en boleterías JR en Japón.</span>
         </div>
       </article>
       <article class="transport-guide-card">
@@ -1176,30 +1185,43 @@ const FLIGHTS = [
 
 const GROUND_TRANSPORT = [
  {id:'haneda-tokyo-jan27',dayIds:['0127'],date:'27 ENE',mode:'🚆 Keikyu → Toei Asakusa',title:'Haneda → Hotel Keihan Asakusa',
+  pay:'suica',payLabel:'Con Suica / IC',buy:'Directo con Suica/PASMO al entrar al molinete (sin reserva previa).',
   detail:'Desde Haneda T3 tomar Keikyu Airport Line directo (o con combinación) a Asakusa Station (~40–50 min) y caminar ~8–10 min hasta Hotel Keihan Asakusa.'},
  {id:'tokyo-nagano-yudanaka',dayIds:['0130'],date:'30 ENE',mode:'🚄 Shinkansen + tren local',title:'Asakusa → Nagano → Minshuku Miyama',
+  pay:'advance',payLabel:'Reservar con antelación',buy:'Shinkansen en JR-EAST Train Reservation o boletería JR. Metro a Ueno con Suica; Nagaden se saca en Nagano.',buyUrl:'https://www.eki-net.com/en/jreast-train-reservation/Top/Index',buyLinkText:'JR-EAST',
   detail:'Ir de Asakusa a Ueno (Metro Ginza, ~5 min), tomar el Hokuriku Shinkansen Ueno–Nagano (~1 h 35) y Nagaden Nagano–Yudanaka (~45–50 min). Minshuku Miyama está en Yamanouchi (Hirao 821).'},
  {id:'jigokudani-tokyo',dayIds:['0131'],date:'31 ENE',mode:'🚌 Tren, bus y caminata',title:'Minshuku Miyama → Jigokudani → Ueno Urban Hotel Annex',
+  pay:'advance',payLabel:'Reservar vuelta (Shinkansen)',buy:'Shinkansen Nagano → Ueno en JR-EAST Train Reservation. Bus local/Nagaden en efectivo en el lugar.',buyUrl:'https://www.eki-net.com/en/jreast-train-reservation/Top/Index',buyLinkText:'JR-EAST',
   detail:'Nagaden/bus hasta el sendero de ~1,6 km de Jigokudani; volver a Nagano y tomar el Hokuriku Shinkansen directo a Ueno (~1 h 35). Ueno Urban Hotel Annex está en la zona de Ueno. Revisar horarios y condiciones por nieve.'},
  {id:'tokyo-haneda-feb1',dayIds:['0201'],date:'1 FEB',mode:'🚆 Monorail o Keikyu',title:'Ueno Urban Hotel Annex → Haneda',
+  pay:'suica',payLabel:'Con Suica / IC',buy:'Directo con Suica/PASMO en Ueno (JR + Monorail o Keikyu), sin reserva.',
   detail:'Traslado nocturno desde Ueno para el vuelo de las 00:20 del 2 FEB: JR Yamanote/Keihin-Tohoku a Hamamatsucho + Tokyo Monorail (o a Shinagawa + Keikyu) hasta Haneda Terminal 3 (~40–50 min).'},
  {id:'krabi-aonang',dayIds:['0202'],date:'2 FEB',mode:'🚐 Van o taxi',title:'Aeropuerto de Krabi → Palm Paradise (Ao Nang)',
+  pay:'local',payLabel:'En el lugar',buy:'Mostrador oficial del aeropuerto de Krabi, Grab o transfer con el hotel (THB/tarjeta).',
   detail:'Traslado terrestre de ~30–40 min hasta Palm Paradise (Ao Nang Beach). Check-in desde las 14:00: dejar equipaje si llegan temprano.'},
  {id:'aonang-railay',dayIds:['0206'],date:'6 FEB',mode:'🚤 Longtail boat',title:'Ao Nang ↔ Railay',
+  pay:'local',payLabel:'En el lugar (efectivo)',buy:'Boletería Ao Nang Longtail Boat Service Club el mismo día (efectivo THB).',
   detail:'Barco desde Ao Nang; el viaje dura unos 15 min. Railay no tiene acceso por carretera.'},
  {id:'haneda-kyoto',dayIds:['0210'],date:'10 FEB',mode:'🚆 Keikyu + Shinkansen',title:'Haneda → Shinagawa → M\'s Hotel Kyoto Station Taruya',
+  pay:'advance',payLabel:'Reservar Shinkansen',buy:'Keikyu con Suica. Shinkansen en SmartEX o boletería JR en Shinagawa.',buyUrl:'https://smart-ex.jp/en/index.php',buyLinkText:'SmartEX',
   detail:'Keikyu desde Haneda (~15 min) y Tokaido Shinkansen Nozomi Shinagawa–Kyoto (~2 h 10). Tomar uno después de las 10:30 para dejar margen por migraciones y equipaje. M\'s Hotel Kyoto Station Taruya está cerca de Kyoto Station.'},
  {id:'kyoto-urbano',dayIds:['0211'],date:'11 FEB',mode:'🚇 Tren, metro y bus',title:'Traslados urbanos en Kyoto',
+  pay:'suica',payLabel:'Con Suica / IC',buy:'Directo con Suica, PASMO o ICOCA en metro, trenes y la mayoría de los buses.',
   detail:'Para Fushimi Inari, Higashiyama y Gion, combinar trenes, metro y buses según cada tramo. Una tarjeta IC (ICOCA, Suica o PASMO) sirve para pagar muchos de estos viajes.'},
  {id:'kyoto-arashiyama',dayIds:['0212'],date:'12 FEB',mode:'🚆 Tren local',title:'Kyoto ↔ Arashiyama',
+  pay:'suica',payLabel:'Con Suica / IC',buy:'Directo con Suica/ICOCA en JR Sagano Line (sin reserva).',
   detail:'Una opción práctica es JR Sagano Line hasta Saga-Arashiyama; desde allí se llega caminando a los principales puntos.'},
  {id:'kyoto-osaka',dayIds:['0213'],date:'13 FEB',mode:'🚆 Tren JR',title:'Kyoto ↔ Osaka',
+  pay:'suica',payLabel:'Con Suica / IC',buy:'Directo con Suica/ICOCA en tren rápido JR Special Rapid (sin reserva).',
   detail:'El tren rápido JR entre Kyoto y Osaka tarda aproximadamente 30 min por tramo; sumar el traslado urbano dentro de Osaka.'},
  {id:'kyoto-tokyo',dayIds:['0214'],date:'14 FEB',mode:'🚄 Tokaido Shinkansen',title:'Kyoto → Tokyo → inninn HOTEL UENO',
+  pay:'advance',payLabel:'Reservar con antelación',buy:'Shinkansen en SmartEX (lado E para ver el Fuji). JR final a Ueno con Suica.',buyUrl:'https://smart-ex.jp/en/index.php',buyLinkText:'SmartEX',
   detail:'Tokaido Shinkansen directo desde Kyoto Station a Tokyo Station (~2 h 15) y combinación corta en JR Yamanote/Keihin-Tohoku hasta Ueno (~8 min), donde está inninn HOTEL UENO.'},
  {id:'tokyo-kawaguchiko',dayIds:['0216','0217'],date:'16 o 17 FEB',mode:'🚌 Bus o tren',title:'Tokyo ↔ Kawaguchiko',
+  pay:'advance',payLabel:'Reservar con antelación',buy:'Bus directo en Highwaybus o tren Fuji Excursion en JR-EAST (se agotan rápido).',buyUrl:'https://www.highwaybus.com/gp/inbound/index',buyLinkText:'Highwaybus',
   detail:'Excursión del Fuji: la fecha puede cambiar por el pronóstico. Definir bus directo o tren cuando confirmen el día y la salida.'},
  {id:'tokyo-haneda-feb18',dayIds:['0218'],date:'18 FEB',mode:'🚆 Monorail o Keikyu',title:'inninn HOTEL UENO → Haneda',
+  pay:'suica',payLabel:'Con Suica / IC',buy:'Directo con Suica/PASMO en Ueno (JR + Monorail o Keikyu), sin reserva.',
   detail:'Desde Ueno para el vuelo de las 18:50: JR Yamanote/Keihin-Tohoku a Hamamatsucho + Tokyo Monorail (o a Shinagawa + Keikyu) hasta Haneda Terminal 3 (~40–50 min).'}
 ];
 
@@ -1750,6 +1772,7 @@ GROUND_TRANSPORT.forEach(item=>{
   const card=document.createElement('article');
   card.className='transport-card';
   card.id=`ground-transport-${item.id}`;
+  const buyLink=item.buyUrl?` <a href="${esc(item.buyUrl)}" target="_blank" rel="noopener">${esc(item.buyLinkText||'Comprar')}</a>`:'';
   card.innerHTML=`
     <div class="transport-card-head">
       <span class="transport-date">${item.date}</span>
@@ -1757,6 +1780,7 @@ GROUND_TRANSPORT.forEach(item=>{
     </div>
     <h3>${item.title}</h3>
     <p class="transport-detail">${item.detail}</p>
+    ${item.payLabel?`<div class="transport-booking"><span class="transport-badge ${esc(item.pay||'local')}">${esc(item.payLabel)}</span><span>${esc(item.buy||'')}${buyLink}</span></div>`:''}
   `;
   transportGrid.appendChild(card);
 });
