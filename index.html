@@ -373,8 +373,10 @@ a{color:inherit;}
 .shared-trip-bar div{display:grid;gap:2px;flex:1;}
 .shared-trip-bar b{font-size:.82rem;}
 .shared-trip-bar span{font-size:.68rem;color:var(--ink-soft);}
+.shared-trip-bar span.error{color:var(--red);}
 .shared-trip-bar input{width:270px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink);padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:.68rem;}
 .shared-trip-bar button{border:1px solid var(--teal);border-radius:8px;background:var(--teal);color:#fff;padding:8px 10px;font-size:.68rem;font-weight:800;}
+.shared-trip-bar button:disabled,.shared-trip-bar input:disabled{opacity:.55;cursor:not-allowed;}
 .document-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;}
 .document-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;}
 .document-card h3{font-size:.88rem;overflow-wrap:anywhere;}
@@ -396,7 +398,7 @@ a{color:inherit;}
 .transport-guide-card h3{font-size:.96rem;margin-bottom:7px;}
 .transport-guide-card p{font-size:.78rem;line-height:1.55;color:var(--ink-soft);}
 .transport-guide-tip{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:.72rem;font-weight:700;color:var(--ink);}
-@media(max-width:640px){.transport-grid{grid-template-columns:1fr;}.transport-guide{grid-template-columns:1fr;}.flight-tools-grid{grid-template-columns:1fr;}.flight-form-grid{grid-template-columns:1fr;}.imported-bookings{grid-template-columns:1fr;}.document-tools{grid-template-columns:1fr;}#documentAddForm{grid-template-columns:1fr;}.document-grid{grid-template-columns:1fr;}}
+@media(max-width:640px){.transport-grid{grid-template-columns:1fr;}.transport-guide{grid-template-columns:1fr;}.flight-tools-grid{grid-template-columns:1fr;}.flight-form-grid{grid-template-columns:1fr;}.imported-bookings{grid-template-columns:1fr;}.document-tools{grid-template-columns:1fr;}#documentAddForm{grid-template-columns:1fr;}.document-grid{grid-template-columns:1fr;}.shared-trip-bar{flex-wrap:wrap;}.shared-trip-bar input{width:100%;}}
 
 /* ---------- RESERVATIONS ---------- */
 .res-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
@@ -864,7 +866,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
       </form>
       <div class="document-privacy">
         <b>Privacidad y respaldo</b>
-        <p>Con sesión iniciada, los PDF e imágenes se guardan de forma privada en Supabase Storage y se sincronizan entre dispositivos. Sin sesión, quedan solo en este navegador.</p>
+        <p>Con sesión iniciada, los PDF e imágenes se guardan de forma privada en Supabase Storage. Sin sesión, se sincronizan usando el código secreto del viaje.</p>
       </div>
     </div>
     <div class="document-grid" id="documentGrid"></div>
@@ -1800,12 +1802,64 @@ const STAYS = [
 const STAY_KEY='jpk2027_stays';
 const SUPABASE_URL='https://khmfysuobquauvgxqggc.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_9sOQErLQP3dqai69WhkXow_DWdX-auk';
+const SHARED_TRIP_KEY_STORAGE='jpk2027_shared_trip_key';
+const SHARED_TRIP_UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SHARED_DOCUMENT_BUCKET='trip-documents-shared';
 let stayState={};
 let editingStay=null;
 let cloudDb=null, cloudUser=null, cloudReady=false, cloudLoadGeneration=0, cloudSaveVersion=0;
+let sharedTripKey='', sharedTripMode=false;
 let gmailProviderToken=null;
 let gmailAutoScanDone=false;
 let cloudSaveQueue=Promise.resolve();
+function isValidTripKey(value){
+  return SHARED_TRIP_UUID_RE.test(String(value||'').trim());
+}
+function generateTripKey(){
+  if(window.crypto?.randomUUID) return window.crypto.randomUUID().toLowerCase();
+  const bytes=new Uint8Array(16);
+  if(window.crypto?.getRandomValues) window.crypto.getRandomValues(bytes);
+  else for(let i=0;i<16;i++) bytes[i]=Math.floor(Math.random()*256);
+  bytes[6]=(bytes[6]&0x0f)|0x40;
+  bytes[8]=(bytes[8]&0x3f)|0x80;
+  const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+}
+function getInitialSharedTripKey(){
+  try{
+    const fromUrl=new URLSearchParams(window.location.search).get('trip');
+    if(isValidTripKey(fromUrl)){
+      const normalized=fromUrl.trim().toLowerCase();
+      localStorage.setItem(SHARED_TRIP_KEY_STORAGE,normalized);
+      return normalized;
+    }
+  }catch(e){}
+  try{
+    const stored=localStorage.getItem(SHARED_TRIP_KEY_STORAGE);
+    if(isValidTripKey(stored)) return stored.trim().toLowerCase();
+  }catch(e){}
+  const generated=generateTripKey();
+  try{ localStorage.setItem(SHARED_TRIP_KEY_STORAGE,generated); }catch(e){}
+  return generated;
+}
+function setSharedTripHint(message,isError=false){
+  const el=document.getElementById('sharedTripHint');
+  if(!el) return;
+  el.textContent=message;
+  el.classList.toggle('error',isError);
+}
+function updateSharedTripUI(){
+  const input=document.getElementById('sharedTripKey');
+  const copyBtn=document.getElementById('sharedTripCopy');
+  const joinBtn=document.getElementById('sharedTripJoin');
+  const signedIn=!!cloudUser;
+  if(input){
+    if(sharedTripKey&&document.activeElement!==input) input.value=sharedTripKey;
+    input.disabled=signedIn||!cloudDb;
+  }
+  if(copyBtn) copyBtn.disabled=!sharedTripKey;
+  if(joinBtn) joinBtn.disabled=signedIn||!cloudDb;
+}
 function setStayStorageMessage(message,isError=false){
   const el=document.getElementById('stayStorageState');
   if(!el) return;
@@ -2098,9 +2152,28 @@ try{
   if(Array.isArray(savedDocuments)) documentState=savedDocuments;
 }catch(e){}
 const documentLabels={boarding:'Boarding pass',flight:'Confirmación de vuelo',hotel:'Reserva de hotel',activity:'Tour / actividad',insurance:'Seguro de viaje',visa:'Visa / permiso',transport:'Tren / traslado',other:'Otro documento'};
+function toSharedDocumentMeta(item){
+  return {
+    id:String(item.id||''),
+    title:String(item.title||'Documento').slice(0,120),
+    type:String(item.type||'other'),
+    date:String(item.date||''),
+    filename:String(item.filename||''),
+    mime:String(item.mime||'application/octet-stream'),
+    size:Number(item.size)||0,
+    storagePath:String(item.storagePath||''),
+    storageBucket:SHARED_DOCUMENT_BUCKET,
+    addedAt:String(item.addedAt||new Date().toISOString())
+  };
+}
 async function documentOpenUrl(item){
   if(item.data) return item.data;
-  if(!item.storagePath||!cloudDb||!cloudUser)return '';
+  if(!item.storagePath||!cloudDb)return '';
+  if(item.storageBucket===SHARED_DOCUMENT_BUCKET){
+    const {data}=cloudDb.storage.from(SHARED_DOCUMENT_BUCKET).getPublicUrl(item.storagePath);
+    return data?.publicUrl||'';
+  }
+  if(!cloudUser)return '';
   const {data,error}=await cloudDb.storage.from('trip-documents').createSignedUrl(item.storagePath,3600);
   if(error) throw error;
   return data?.signedUrl||'';
@@ -2123,16 +2196,22 @@ async function renderDocuments(){
     button.onclick=async()=>{
       const index=Number(button.dataset.documentRemove);
       if(!Number.isInteger(index)||!documentState[index])return;
-      if(!confirm(`¿Eliminar "${documentState[index].title}" de este navegador?`))return;
+      if(!confirm(`¿Eliminar "${documentState[index].title}"?`))return;
       const item=documentState[index];
       try{
-        if(item.storagePath&&cloudDb&&cloudUser){
-          await cloudDb.storage.from('trip-documents').remove([item.storagePath]);
-          await cloudDb.from('trip_documents').delete().eq('id',item.id).eq('user_id',cloudUser.id);
+        if(item.storagePath&&cloudDb){
+          if(item.storageBucket===SHARED_DOCUMENT_BUCKET&&sharedTripMode&&!cloudUser){
+            const {error}=await cloudDb.storage.from(SHARED_DOCUMENT_BUCKET).remove([item.storagePath]);
+            if(error) throw error;
+          }else if(cloudUser){
+            await cloudDb.storage.from('trip-documents').remove([item.storagePath]);
+            await cloudDb.from('trip_documents').delete().eq('id',item.id).eq('user_id',cloudUser.id);
+          }
         }
         documentState.splice(index,1);
         localStorage.setItem(documentKey,JSON.stringify(documentState));
         renderDocuments();
+        if(sharedTripMode&&!cloudUser&&cloudReady) saveCloudSnapshot();
       }catch(error){
         alert('No se pudo eliminar el documento de la nube. Revisá tu conexión.');
         console.error('No se pudo eliminar el documento:',error);
@@ -2168,10 +2247,29 @@ document.getElementById('documentAddForm').addEventListener('submit',event=>{
         item.storagePath=storagePath;
         item.data='';
         localStorage.setItem(documentKey,JSON.stringify(documentState));
+        form.reset();
         renderDocuments();
       }catch(error){
         alert('El documento quedó en este navegador, pero no se pudo subir a la nube.');
         console.error('No se pudo subir el documento:',error);
+      }
+    }else if(cloudReady&&cloudDb&&sharedTripMode&&sharedTripKey){
+      try{
+        const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-120);
+        const storagePath=`${sharedTripKey}/${id}-${safeName}`;
+        const upload=await cloudDb.storage.from(SHARED_DOCUMENT_BUCKET).upload(storagePath,file,{contentType:file.type||'application/octet-stream',upsert:false});
+        if(upload.error) throw upload.error;
+        item.storagePath=storagePath;
+        item.storageBucket=SHARED_DOCUMENT_BUCKET;
+        item.data='';
+        try{ localStorage.setItem(documentKey,JSON.stringify(documentState)); }catch(e){}
+        form.reset();
+        renderDocuments();
+        saveCloudSnapshot();
+        setSharedTripHint('Documento subido y sincronizado con el código del viaje.');
+      }catch(error){
+        alert('El documento quedó en este navegador, pero no se pudo subir al viaje compartido.');
+        console.error('No se pudo subir el documento compartido:',error);
       }
     }
   };
@@ -2179,6 +2277,29 @@ document.getElementById('documentAddForm').addEventListener('submit',event=>{
   reader.readAsDataURL(file);
 });
 renderDocuments();
+
+async function syncPendingSharedDocuments(tripKey){
+  if(!cloudDb||!tripKey||!sharedTripMode||cloudUser) return false;
+  const pending=documentState.filter(item=>item.data&&!item.storagePath);
+  let uploadedAny=false;
+  for(const item of pending){
+    const localFile=await fetch(item.data).then(response=>response.blob()).catch(()=>null);
+    if(!localFile) continue;
+    const safeName=item.filename.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-120);
+    const storagePath=`${tripKey}/${item.id}-${safeName}`;
+    const upload=await cloudDb.storage.from(SHARED_DOCUMENT_BUCKET).upload(storagePath,localFile,{contentType:item.mime,upsert:false});
+    if(upload.error) continue;
+    item.storagePath=storagePath;
+    item.storageBucket=SHARED_DOCUMENT_BUCKET;
+    item.data='';
+    uploadedAny=true;
+  }
+  if(uploadedAny){
+    try{ localStorage.setItem(documentKey,JSON.stringify(documentState)); }catch(e){}
+    renderDocuments();
+  }
+  return uploadedAny;
+}
 
 async function loadCloudDocuments(){
   if(!cloudDb||!cloudUser)return;
@@ -2865,26 +2986,43 @@ function clearLocalTripCache(){
 }
 
 function saveCloudSnapshot(){
-  if(!cloudDb||!cloudUser||!cloudReady){
-    setStayStorageMessage('Los cambios no se guardaron. Conectá la base de datos e iniciá sesión.',true);
+  if(!cloudDb||!cloudReady||(!cloudUser&&!(sharedTripMode&&sharedTripKey))){
+    setStayStorageMessage('Los cambios no se guardaron. Conectá la base de datos e iniciá sesión o usá un código del viaje.',true);
     return;
   }
   const version=++cloudSaveVersion;
-  const snapshot={
-    user_id:cloudUser.id,
-    stays:JSON.parse(JSON.stringify(stayState)),
-    reservations:JSON.parse(JSON.stringify(resState)),
-    updated_at:new Date().toISOString()
-  };
-  setStayStorageMessage('Guardando cambios en la nube…');
+  const usingShared=!cloudUser&&sharedTripMode&&!!sharedTripKey;
+  const snapshot=usingShared
+    ? {
+        trip_key:sharedTripKey,
+        stays:JSON.parse(JSON.stringify(stayState)),
+        reservations:JSON.parse(JSON.stringify(resState)),
+        documents:documentState.filter(item=>item.storagePath&&item.storageBucket===SHARED_DOCUMENT_BUCKET).map(toSharedDocumentMeta),
+        updated_at:new Date().toISOString()
+      }
+    : {
+        user_id:cloudUser.id,
+        stays:JSON.parse(JSON.stringify(stayState)),
+        reservations:JSON.parse(JSON.stringify(resState)),
+        updated_at:new Date().toISOString()
+      };
+  setStayStorageMessage(usingShared?'Guardando cambios en el viaje compartido…':'Guardando cambios en la nube…');
   cloudSaveQueue=cloudSaveQueue.catch(()=>{}).then(async()=>{
-    if(!cloudReady||!cloudUser||cloudUser.id!==snapshot.user_id) return;
-    const {error}=await cloudDb.from('trip_data').upsert(snapshot,{onConflict:'user_id'});
-    if(error) throw error;
+    if(!cloudReady) return;
+    if(usingShared){
+      if(cloudUser||!sharedTripMode||sharedTripKey!==snapshot.trip_key) return;
+      const {error}=await cloudDb.from('trip_workspaces').upsert(snapshot,{onConflict:'trip_key'});
+      if(error) throw error;
+    }else{
+      if(!cloudUser||cloudUser.id!==snapshot.user_id) return;
+      const {error}=await cloudDb.from('trip_data').upsert(snapshot,{onConflict:'user_id'});
+      if(error) throw error;
+    }
     if(version===cloudSaveVersion){
       clearLocalTripCache();
       document.getElementById('cloudRetry').hidden=true;
-      setStayStorageMessage(`Guardado en la nube · ${new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}`);
+      const label=usingShared?'Sincronizado con código':'Guardado en la nube';
+      setStayStorageMessage(`${label} · ${new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}`);
     }
   }).catch(error=>{
     if(version===cloudSaveVersion){
@@ -2898,10 +3036,89 @@ function saveCloudSnapshot(){
 function syncStaysOut(){ saveCloudSnapshot(); }
 function syncResOut(){ saveCloudSnapshot(); }
 
+function applyRemoteTripState(data){
+  stayState=data.stays&&typeof data.stays==='object'&&!Array.isArray(data.stays)?data.stays:{};
+  resState=data.reservations&&typeof data.reservations==='object'&&!Array.isArray(data.reservations)?data.reservations:{};
+  try{
+    activityState=normalizeActivities(Object.prototype.hasOwnProperty.call(resState,ACTIVITY_STATE_KEY)?resState[ACTIVITY_STATE_KEY]:ACTIVITY_DEFAULTS);
+  }catch(error){
+    activityState=normalizeActivities(ACTIVITY_DEFAULTS);
+    console.error('Los datos remotos de actividades no son válidos.',error);
+  }
+  resState[ACTIVITY_STATE_KEY]=activityState;
+  clearLocalTripCache();
+  renderStays();
+  renderActivities();
+  Array.from(resList.children).forEach((item,index)=>{
+    const done=!!resState['r'+index];
+    item.classList.toggle('done',done);
+    item.setAttribute('aria-pressed',String(done));
+  });
+}
+
+async function loadSharedWorkspace(tripKey,generation,{seedIfMissing=false}={}){
+  if(!isValidTripKey(tripKey)){
+    setSharedTripHint('El código debe tener formato UUID (36 caracteres).',true);
+    return;
+  }
+  const normalized=tripKey.trim().toLowerCase();
+  sharedTripKey=normalized;
+  sharedTripMode=true;
+  cloudReady=false;
+  updateSharedTripUI();
+  setStayStorageMessage('Cargando viaje compartido…');
+  setSharedTripHint('Cargando datos del código secreto…');
+
+  const {data,error}=await cloudDb.from('trip_workspaces')
+    .select('stays,reservations,documents')
+    .eq('trip_key',normalized)
+    .maybeSingle();
+  if(generation!==cloudLoadGeneration||cloudUser) return;
+  if(error){
+    setStayStorageMessage('No se pudo cargar el viaje compartido. Verificá que la tabla trip_workspaces esté creada en Supabase.',true);
+    setSharedTripHint(`No se pudo cargar el código: ${error.message||'error desconocido'}`,true);
+    console.error('No se pudo cargar trip_workspaces desde Supabase.',error);
+    return;
+  }
+
+  if(data){
+    applyRemoteTripState(data);
+    documentState=(Array.isArray(data.documents)?data.documents:[])
+      .filter(item=>item&&typeof item==='object'&&item.id&&item.storagePath)
+      .map(toSharedDocumentMeta);
+    try{ localStorage.setItem(documentKey,JSON.stringify(documentState)); }catch(e){}
+    renderDocuments();
+    setStayStorageMessage('Viaje compartido cargado desde la nube.');
+    setSharedTripHint('Sincronizado sin login. Compartí este código para abrirlo en otro dispositivo.');
+    cloudReady=true;
+    setCloudControlsEnabled(true);
+    return;
+  }
+
+  if(!seedIfMissing){
+    applyRemoteTripState({stays:{},reservations:{}});
+    documentState=[];
+    try{ localStorage.setItem(documentKey,JSON.stringify(documentState)); }catch(e){}
+    renderDocuments();
+  }
+
+  cloudReady=true;
+  setCloudControlsEnabled(true);
+  setStayStorageMessage('Viaje compartido listo. Los cambios se sincronizan con el código.');
+  setSharedTripHint('Código nuevo listo. Compartilo para ver y editar este mismo viaje en otro dispositivo.');
+  if(seedIfMissing){
+    try{ await syncPendingSharedDocuments(normalized); }catch(e){ console.error('No se pudieron subir documentos pendientes:',e); }
+    saveCloudSnapshot();
+  }
+}
+
 async function loadCloudData(user,generation){
   cloudUser=user;
+  sharedTripMode=false;
   cloudReady=false;
   updateCloudAuthUI();
+  updateSharedTripUI();
+  setSharedTripHint('Sesión iniciada: usando tu cuenta privada. Cerrá sesión para usar un código compartido.');
   setStayStorageMessage('Cargando tus alojamientos guardados en la nube…');
 
   const {data,error}=await cloudDb.from('trip_data')
@@ -2916,18 +3133,7 @@ async function loadCloudData(user,generation){
   }
 
   if(data){
-    stayState=data.stays&&typeof data.stays==='object'&&!Array.isArray(data.stays)?data.stays:{};
-    resState=data.reservations&&typeof data.reservations==='object'&&!Array.isArray(data.reservations)?data.reservations:{};
-    activityState=normalizeActivities(Object.prototype.hasOwnProperty.call(resState,ACTIVITY_STATE_KEY)?resState[ACTIVITY_STATE_KEY]:ACTIVITY_DEFAULTS);
-    resState[ACTIVITY_STATE_KEY]=activityState;
-    clearLocalTripCache();
-    renderStays();
-    renderActivities();
-    Array.from(resList.children).forEach((item,index)=>{
-      const done=!!resState['r'+index];
-      item.classList.toggle('done',done);
-      item.setAttribute('aria-pressed',String(done));
-    });
+    applyRemoteTripState(data);
     setStayStorageMessage('Datos cargados desde la nube.');
   }else{
     setStayStorageMessage('Cuenta conectada. Guardando tus datos actuales en la nube…');
@@ -2953,12 +3159,27 @@ async function handleCloudSession(session){
     setTimeout(()=>{ if(typeof scanGmail==='function') scanGmail(); },800);
   }
   if(!user){
+    const wasSignedIn=!!cloudUser;
+    if(!wasSignedIn&&sharedTripMode&&sharedTripKey&&cloudReady) return;
     cloudLoadGeneration++;
     cloudUser=null;
     cloudReady=false;
-    setCloudControlsEnabled(false);
     updateCloudAuthUI();
-    if(cloudDb) setStayStorageMessage('Sesión cerrada. Iniciá sesión para habilitar edición y sincronizar.');
+    if(cloudDb){
+      if(!sharedTripKey) sharedTripKey=getInitialSharedTripKey();
+      const generation=cloudLoadGeneration;
+      try{
+        await loadSharedWorkspace(sharedTripKey,generation,{seedIfMissing:!wasSignedIn});
+      }catch(error){
+        if(generation===cloudLoadGeneration){
+          setStayStorageMessage('No se pudo cargar el viaje compartido. Revisá tu conexión.',true);
+          setSharedTripHint('No se pudo conectar con Supabase.',true);
+        }
+        console.error('Falló la carga del viaje compartido en Supabase.',error);
+      }
+    }else{
+      setCloudControlsEnabled(false);
+    }
     return;
   }
   if(cloudUser?.id===user.id&&cloudReady) return;
@@ -2977,7 +3198,55 @@ if(!SUPABASE_URL.includes('YOUR_PROJECT_ID')&&!SUPABASE_ANON_KEY.includes('YOUR_
   }else{
     cloudDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
     window.cloudDb=cloudDb;
+    sharedTripKey=getInitialSharedTripKey();
+    updateSharedTripUI();
     setCloudControlsEnabled(false);
+    document.getElementById('sharedTripCopy').addEventListener('click',async()=>{
+      const input=document.getElementById('sharedTripKey');
+      const code=sharedTripKey||input.value.trim();
+      if(!code) return;
+      try{
+        if(navigator.clipboard?.writeText){
+          await navigator.clipboard.writeText(code);
+        }else{
+          input.value=code;
+          input.select();
+          document.execCommand('copy');
+        }
+        setSharedTripHint('Código copiado. Pegalo en "Usar código" en otro dispositivo.');
+      }catch(error){
+        input.value=code;
+        input.select();
+        setSharedTripHint('No se pudo copiar automáticamente; copialo desde el campo.',true);
+        console.error('No se pudo copiar el código del viaje.',error);
+      }
+    });
+    const joinSharedTrip=async()=>{
+      if(cloudUser){
+        setSharedTripHint('Cerrá sesión para cambiar a un código compartido.',true);
+        return;
+      }
+      const nextKey=document.getElementById('sharedTripKey').value.trim().toLowerCase();
+      if(!isValidTripKey(nextKey)){
+        setSharedTripHint('El código debe tener formato UUID (36 caracteres).',true);
+        return;
+      }
+      try{ localStorage.setItem(SHARED_TRIP_KEY_STORAGE,nextKey); }catch(e){}
+      const generation=++cloudLoadGeneration;
+      try{
+        await loadSharedWorkspace(nextKey,generation,{seedIfMissing:false});
+      }catch(error){
+        if(generation===cloudLoadGeneration){
+          setStayStorageMessage('No se pudo cargar el viaje compartido. Revisá tu conexión.',true);
+          setSharedTripHint('No se pudo cargar ese código.',true);
+        }
+        console.error('Falló el cambio de viaje compartido.',error);
+      }
+    };
+    document.getElementById('sharedTripJoin').addEventListener('click',joinSharedTrip);
+    document.getElementById('sharedTripKey').addEventListener('keydown',event=>{
+      if(event.key==='Enter'){ event.preventDefault(); joinSharedTrip(); }
+    });
     cloudDb.auth.onAuthStateChange((_event,session)=>{
       setTimeout(()=>handleCloudSession(session),0);
     });
@@ -3036,12 +3305,13 @@ if(!SUPABASE_URL.includes('YOUR_PROJECT_ID')&&!SUPABASE_ANON_KEY.includes('YOUR_
       }
     });
     document.getElementById('cloudRetry').addEventListener('click',saveCloudSnapshot);
-    setStayStorageMessage('Base de datos configurada. Iniciá sesión para cargar tus datos.');
+    setStayStorageMessage('Base de datos configurada. Iniciá sesión o usá el código secreto para sincronizar.');
   }
 }else{
   document.getElementById('cloudAuthForm').hidden=true;
   setCloudControlsEnabled(false);
   updateCloudAuthUI();
+  updateSharedTripUI();
   setStayStorageMessage('Configurá Supabase para habilitar la edición y guardar cambios en la nube.',true);
 }
 </script>
