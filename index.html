@@ -359,6 +359,22 @@ a{color:inherit;}
 .imported-booking b{display:block;font-size:.82rem;}
 .imported-booking p{color:var(--ink-soft);font-size:.72rem;line-height:1.5;margin-top:5px;}
 .custom-flight-remove,.imported-booking button{border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink);padding:6px 8px;font-size:.68rem;}
+.document-tools{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;margin-bottom:18px;}
+#documentAddForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;}
+#documentAddForm label{font-size:.72rem;color:var(--ink-soft);font-weight:700;}
+#documentAddForm input,#documentAddForm select{width:100%;border:1px solid var(--line-strong);border-radius:8px;background:var(--paper-dim);color:var(--ink);padding:9px 10px;font-family:inherit;font-size:.78rem;}
+#documentAddForm label[for="documentFile"],#documentAddForm input[name="file"],#documentAddForm label[for="documentTitle"],#documentAddForm input[name="title"]{grid-column:1/-1;}
+#documentAddForm button{grid-column:1/-1;border:0;border-radius:8px;background:var(--red);color:#fff;padding:10px 12px;font-size:.78rem;font-weight:800;}
+.document-privacy{background:var(--gold-dim);border:1px solid var(--gold-dim);border-radius:var(--radius);padding:18px 20px;}
+.document-privacy b{font-size:.86rem;}
+.document-privacy p{margin-top:7px;color:var(--ink-soft);font-size:.76rem;line-height:1.55;}
+.document-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.document-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;}
+.document-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.document-card h3{font-size:.88rem;overflow-wrap:anywhere;}
+.document-card small{display:block;margin-top:3px;color:var(--ink-soft);font-size:.68rem;}
+.document-card-actions{display:flex;gap:6px;margin-top:10px;}
+.document-card-actions a,.document-card-actions button{border:1px solid var(--line-strong);border-radius:7px;background:var(--paper-dim);color:var(--ink);padding:6px 8px;text-decoration:none;font-size:.68rem;}
 
 /* ---------- GROUND TRANSPORT ---------- */
 .transport-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
@@ -374,7 +390,7 @@ a{color:inherit;}
 .transport-guide-card h3{font-size:.96rem;margin-bottom:7px;}
 .transport-guide-card p{font-size:.78rem;line-height:1.55;color:var(--ink-soft);}
 .transport-guide-tip{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:.72rem;font-weight:700;color:var(--ink);}
-@media(max-width:640px){.transport-grid{grid-template-columns:1fr;}.transport-guide{grid-template-columns:1fr;}.flight-tools-grid{grid-template-columns:1fr;}.flight-form-grid{grid-template-columns:1fr;}.imported-bookings{grid-template-columns:1fr;}}
+@media(max-width:640px){.transport-grid{grid-template-columns:1fr;}.transport-guide{grid-template-columns:1fr;}.flight-tools-grid{grid-template-columns:1fr;}.flight-form-grid{grid-template-columns:1fr;}.imported-bookings{grid-template-columns:1fr;}.document-tools{grid-template-columns:1fr;}#documentAddForm{grid-template-columns:1fr;}.document-grid{grid-template-columns:1fr;}}
 
 /* ---------- RESERVATIONS ---------- */
 .res-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
@@ -599,6 +615,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
       <button type="button" data-nav="flights">Vuelos</button>
       <button type="button" data-nav="transport">Transporte</button>
       <button type="button" data-nav="stays">Alojamientos</button>
+      <button type="button" data-nav="documents">Documentos</button>
       <button type="button" data-nav="reservations">Reservas</button>
       <button type="button" data-nav="budget">Presupuesto</button>
       <button type="button" data-nav="packing">Equipaje</button>
@@ -804,6 +821,41 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
   </div>
 </section>
 
+<!-- ============ DOCUMENTS ============ -->
+<section class="section" id="documents">
+  <div class="wrap">
+    <span class="section-num">07 — DOCUMENTOS ELECTRÓNICOS</span>
+    <div class="section-head"><h2>Boarding passes y reservas</h2><p class="section-sub">Guardá archivos electrónicos para tenerlos disponibles sin buscar cada mail. Los archivos se almacenan en este navegador; no se suben a un servidor.</p></div>
+    <div class="document-tools">
+      <form id="documentAddForm">
+        <label for="documentFile">Archivo</label>
+        <input id="documentFile" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,image/*,application/pdf" required>
+        <label for="documentTitle">Nombre</label>
+        <input id="documentTitle" name="title" maxlength="120" placeholder="Ej. Boarding pass Tokyo → Toronto" required>
+        <label for="documentType">Tipo</label>
+        <select id="documentType" name="type">
+          <option value="boarding">Boarding pass</option>
+          <option value="flight">Confirmación de vuelo</option>
+          <option value="hotel">Reserva de hotel</option>
+          <option value="activity">Tour / actividad</option>
+          <option value="insurance">Seguro de viaje</option>
+          <option value="visa">Visa / permiso</option>
+          <option value="transport">Tren / traslado</option>
+          <option value="other">Otro documento</option>
+        </select>
+        <label for="documentDate">Fecha</label>
+        <input id="documentDate" name="date" type="date">
+        <button type="submit">Guardar documento</button>
+      </form>
+      <div class="document-privacy">
+        <b>Privacidad y respaldo</b>
+        <p>Los PDF e imágenes quedan guardados como datos locales en este navegador. Exportá una copia de seguridad o no uses este equipo compartido para documentos sensibles.</p>
+      </div>
+    </div>
+    <div class="document-grid" id="documentGrid"></div>
+  </div>
+</section>
+
 <!-- ============ RESERVATIONS ============ -->
 <section class="section" id="reservations">
   <div class="wrap">
@@ -873,6 +925,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
   <button type="button" data-nav="flights"><span class="bi">✈️</span>Vuelos</button>
   <button type="button" data-nav="transport"><span class="bi">🚆</span>Transp.</button>
   <button type="button" data-nav="stays"><span class="bi">🛏️</span>Hotel</button>
+  <button type="button" data-nav="documents"><span class="bi">📄</span>Docs</button>
   <button type="button" data-nav="reservations"><span class="bi">✅</span>Reservas</button>
   <button type="button" data-nav="budget"><span class="bi">💳</span>Presup.</button>
   <button type="button" data-nav="packing"><span class="bi">🧳</span>Equipaje</button>
@@ -2023,6 +2076,50 @@ const num = v=>{ const x=Number(v); return (v!==''&&v!=null&&isFinite(x)&&x>0)?x
 const stayTotal = (c,n)=> num(c.total) || num(c.price)*n;
 const stayNight = (c,n)=> num(c.price) || (n?num(c.total)/n:0);
 const fmtUSD = x=>Number(x.toFixed(2)).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const documentKey='jpk2027_documents';
+let documentState=[];
+try{
+  const savedDocuments=JSON.parse(localStorage.getItem(documentKey)||'[]');
+  if(Array.isArray(savedDocuments)) documentState=savedDocuments;
+}catch(e){}
+const documentLabels={boarding:'Boarding pass',flight:'Confirmación de vuelo',hotel:'Reserva de hotel',activity:'Tour / actividad',insurance:'Seguro de viaje',visa:'Visa / permiso',transport:'Tren / traslado',other:'Otro documento'};
+function renderDocuments(){
+  const grid=document.getElementById('documentGrid');
+  if(!grid)return;
+  if(!documentState.length){ grid.innerHTML='<p class="section-sub">Todavía no cargaste documentos electrónicos.</p>'; return; }
+  grid.innerHTML=documentState.map((item,index)=>`
+    <article class="document-card">
+      <div class="document-card-head"><div><h3>${esc(item.title)}</h3><small>${esc(documentLabels[item.type]||'Documento')} · ${esc(item.date||'Sin fecha')} · ${esc(item.mime||'Archivo')}</small></div></div>
+      <div class="document-card-actions"><a href="${esc(item.data)}" download="${esc(item.filename||item.title)}" target="_blank" rel="noopener">Abrir / descargar</a><button type="button" data-document-remove="${index}">Eliminar</button></div>
+    </article>`).join('');
+  grid.querySelectorAll('[data-document-remove]').forEach(button=>{
+    button.onclick=()=>{
+      const index=Number(button.dataset.documentRemove);
+      if(!Number.isInteger(index)||!documentState[index])return;
+      if(!confirm(`¿Eliminar "${documentState[index].title}" de este navegador?`))return;
+      documentState.splice(index,1);
+      localStorage.setItem(documentKey,JSON.stringify(documentState));
+      renderDocuments();
+    };
+  });
+}
+document.getElementById('documentAddForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const file=form.elements.namedItem('file').files?.[0];
+  const title=String(form.elements.namedItem('title').value||'').trim();
+  if(!file||!title)return;
+  if(file.size>8*1024*1024){ alert('El archivo supera los 8 MB. Elegí una versión PDF/JPG más liviana.'); return; }
+  const reader=new FileReader();
+  reader.onload=()=>{
+    documentState.unshift({id:`doc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`,title:title.slice(0,120),type:String(form.elements.namedItem('type').value||'other'),date:String(form.elements.namedItem('date').value||''),filename:file.name,mime:file.type||'application/octet-stream',data:String(reader.result||''),addedAt:new Date().toISOString()});
+    try{ localStorage.setItem(documentKey,JSON.stringify(documentState)); form.reset(); renderDocuments(); }
+    catch(error){ documentState.shift(); alert('No hay espacio suficiente en este navegador. Probá con un archivo más liviano.'); console.error('No se pudo guardar el documento:',error); }
+  };
+  reader.onerror=()=>alert('No se pudo leer el archivo seleccionado.');
+  reader.readAsDataURL(file);
+});
+renderDocuments();
 const STATUS = {idea:'💡 Idea', short:'⭐ Preseleccionado', booked:'✅ Reservado'};
 function normalizeActivities(value){
   if(!Array.isArray(value)) throw new Error('actividades');
@@ -2609,7 +2706,7 @@ renderPacking();
 /* =======================================================
    NAV ACTIVE STATE
 ======================================================= */
-const sections = ['home','timeline','days','map-section','flights','transport','stays','reservations','budget','packing','weather'];
+const sections = ['home','timeline','days','map-section','flights','transport','stays','documents','reservations','budget','packing','weather'];
 const navA = document.querySelectorAll('.navlinks button, .bottomnav button');
 window.addEventListener('scroll',()=>{
   let current = sections[0];
