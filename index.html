@@ -825,7 +825,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
 <section class="section" id="documents">
   <div class="wrap">
     <span class="section-num">07 — DOCUMENTOS ELECTRÓNICOS</span>
-    <div class="section-head"><h2>Boarding passes y reservas</h2><p class="section-sub">Guardá archivos electrónicos para tenerlos disponibles sin buscar cada mail. Los archivos se almacenan en este navegador; no se suben a un servidor.</p></div>
+    <div class="section-head"><h2>Boarding passes y reservas</h2><p class="section-sub">Guardá archivos electrónicos para tenerlos disponibles sin buscar cada mail. Con sesión iniciada se sincronizan de forma privada entre dispositivos.</p></div>
     <div class="document-tools">
       <form id="documentAddForm">
         <label for="documentFile">Archivo</label>
@@ -849,7 +849,7 @@ footer{padding:50px 0 30px;text-align:center;color:var(--ink-faint);font-size:.8
       </form>
       <div class="document-privacy">
         <b>Privacidad y respaldo</b>
-        <p>Los PDF e imágenes quedan guardados como datos locales en este navegador. Exportá una copia de seguridad o no uses este equipo compartido para documentos sensibles.</p>
+        <p>Con sesión iniciada, los PDF e imágenes se guardan de forma privada en Supabase Storage y se sincronizan entre dispositivos. Sin sesión, quedan solo en este navegador.</p>
       </div>
     </div>
     <div class="document-grid" id="documentGrid"></div>
@@ -2083,23 +2083,45 @@ try{
   if(Array.isArray(savedDocuments)) documentState=savedDocuments;
 }catch(e){}
 const documentLabels={boarding:'Boarding pass',flight:'Confirmación de vuelo',hotel:'Reserva de hotel',activity:'Tour / actividad',insurance:'Seguro de viaje',visa:'Visa / permiso',transport:'Tren / traslado',other:'Otro documento'};
-function renderDocuments(){
+async function documentOpenUrl(item){
+  if(item.data) return item.data;
+  if(!item.storagePath||!cloudDb||!cloudUser)return '';
+  const {data,error}=await cloudDb.storage.from('trip-documents').createSignedUrl(item.storagePath,3600);
+  if(error) throw error;
+  return data?.signedUrl||'';
+}
+async function renderDocuments(){
   const grid=document.getElementById('documentGrid');
   if(!grid)return;
   if(!documentState.length){ grid.innerHTML='<p class="section-sub">Todavía no cargaste documentos electrónicos.</p>'; return; }
-  grid.innerHTML=documentState.map((item,index)=>`
+  const rows=await Promise.all(documentState.map(async(item,index)=>{
+    let openUrl='';
+    try{ openUrl=await documentOpenUrl(item); }catch(error){ console.error('No se pudo crear el enlace del documento:',error); }
+    return `
     <article class="document-card">
       <div class="document-card-head"><div><h3>${esc(item.title)}</h3><small>${esc(documentLabels[item.type]||'Documento')} · ${esc(item.date||'Sin fecha')} · ${esc(item.mime||'Archivo')}</small></div></div>
-      <div class="document-card-actions"><a href="${esc(item.data)}" download="${esc(item.filename||item.title)}" target="_blank" rel="noopener">Abrir / descargar</a><button type="button" data-document-remove="${index}">Eliminar</button></div>
-    </article>`).join('');
+      <div class="document-card-actions">${openUrl?`<a href="${esc(openUrl)}" download="${esc(item.filename||item.title)}" target="_blank" rel="noopener">Abrir / descargar</a>`:'<span>Archivo no disponible</span>'}<button type="button" data-document-remove="${index}">Eliminar</button></div>
+    </article>`;
+  }));
+  grid.innerHTML=rows.join('');
   grid.querySelectorAll('[data-document-remove]').forEach(button=>{
-    button.onclick=()=>{
+    button.onclick=async()=>{
       const index=Number(button.dataset.documentRemove);
       if(!Number.isInteger(index)||!documentState[index])return;
       if(!confirm(`¿Eliminar "${documentState[index].title}" de este navegador?`))return;
-      documentState.splice(index,1);
-      localStorage.setItem(documentKey,JSON.stringify(documentState));
-      renderDocuments();
+      const item=documentState[index];
+      try{
+        if(item.storagePath&&cloudDb&&cloudUser){
+          await cloudDb.storage.from('trip-documents').remove([item.storagePath]);
+          await cloudDb.from('trip_documents').delete().eq('id',item.id).eq('user_id',cloudUser.id);
+        }
+        documentState.splice(index,1);
+        localStorage.setItem(documentKey,JSON.stringify(documentState));
+        renderDocuments();
+      }catch(error){
+        alert('No se pudo eliminar el documento de la nube. Revisá tu conexión.');
+        console.error('No se pudo eliminar el documento:',error);
+      }
     };
   });
 }
@@ -2111,15 +2133,76 @@ document.getElementById('documentAddForm').addEventListener('submit',event=>{
   if(!file||!title)return;
   if(file.size>8*1024*1024){ alert('El archivo supera los 8 MB. Elegí una versión PDF/JPG más liviana.'); return; }
   const reader=new FileReader();
-  reader.onload=()=>{
-    documentState.unshift({id:`doc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`,title:title.slice(0,120),type:String(form.elements.namedItem('type').value||'other'),date:String(form.elements.namedItem('date').value||''),filename:file.name,mime:file.type||'application/octet-stream',data:String(reader.result||''),addedAt:new Date().toISOString()});
+  reader.onload=async()=>{
+    const id=`doc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
+    const item={id,title:title.slice(0,120),type:String(form.elements.namedItem('type').value||'other'),date:String(form.elements.namedItem('date').value||''),filename:file.name,mime:file.type||'application/octet-stream',data:String(reader.result||''),size:file.size,addedAt:new Date().toISOString()};
+    documentState.unshift(item);
     try{ localStorage.setItem(documentKey,JSON.stringify(documentState)); form.reset(); renderDocuments(); }
-    catch(error){ documentState.shift(); alert('No hay espacio suficiente en este navegador. Probá con un archivo más liviano.'); console.error('No se pudo guardar el documento:',error); }
+    catch(error){ item.data=''; console.warn('El archivo local no cabe en la copia de navegador.',error); }
+    if(cloudReady&&cloudDb&&cloudUser){
+      try{
+        const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-120);
+        const storagePath=`${cloudUser.id}/${id}-${safeName}`;
+        const upload=await cloudDb.storage.from('trip-documents').upload(storagePath,file,{contentType:file.type||'application/octet-stream',upsert:false});
+        if(upload.error) throw upload.error;
+        const {error}=await cloudDb.from('trip_documents').insert({
+          id,user_id:cloudUser.id,title:item.title,type:item.type,date:item.date||null,
+          filename:item.filename,mime:item.mime,size:item.size,storage_path:storagePath
+        });
+        if(error) throw error;
+        item.storagePath=storagePath;
+        item.data='';
+        localStorage.setItem(documentKey,JSON.stringify(documentState));
+        renderDocuments();
+      }catch(error){
+        alert('El documento quedó en este navegador, pero no se pudo subir a la nube.');
+        console.error('No se pudo subir el documento:',error);
+      }
+    }
   };
   reader.onerror=()=>alert('No se pudo leer el archivo seleccionado.');
   reader.readAsDataURL(file);
 });
 renderDocuments();
+
+async function loadCloudDocuments(){
+  if(!cloudDb||!cloudUser)return;
+  const {data,error}=await cloudDb.from('trip_documents')
+    .select('id,title,type,date,filename,mime,size,storage_path,created_at')
+    .eq('user_id',cloudUser.id)
+    .order('created_at',{ascending:false});
+  if(error) throw error;
+  const remote=(data||[]).map(item=>({
+    id:item.id,title:item.title,type:item.type,date:item.date||'',filename:item.filename,
+    mime:item.mime,size:item.size,storagePath:item.storage_path,addedAt:item.created_at
+  }));
+  const localById=new Map(documentState.map(item=>[item.id,item]));
+  const merged=remote.map(item=>localById.get(item.id)?{...item,...localById.get(item.id),storagePath:item.storagePath}:item);
+  for(const item of documentState){
+    if(!remote.some(remoteItem=>remoteItem.id===item.id)) merged.push(item);
+  }
+  documentState=merged;
+  localStorage.setItem(documentKey,JSON.stringify(documentState));
+  renderDocuments();
+  const pending=documentState.filter(item=>item.data&&!item.storagePath);
+  for(const item of pending){
+    const localFile=await fetch(item.data).then(response=>response.blob()).catch(()=>null);
+    if(!localFile) continue;
+    const safeName=item.filename.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-120);
+    const storagePath=`${cloudUser.id}/${item.id}-${safeName}`;
+    const upload=await cloudDb.storage.from('trip-documents').upload(storagePath,localFile,{contentType:item.mime,upsert:false});
+    if(upload.error) continue;
+    const {error:insertError}=await cloudDb.from('trip_documents').insert({
+      id:item.id,user_id:cloudUser.id,title:item.title,type:item.type,date:item.date||null,
+      filename:item.filename,mime:item.mime,size:item.size||localFile.size,storage_path:storagePath
+    });
+    if(insertError) continue;
+    item.storagePath=storagePath;
+    item.data='';
+  }
+  localStorage.setItem(documentKey,JSON.stringify(documentState));
+  renderDocuments();
+}
 const STATUS = {idea:'💡 Idea', short:'⭐ Preseleccionado', booked:'✅ Reservado'};
 function normalizeActivities(value){
   if(!Array.isArray(value)) throw new Error('actividades');
@@ -2837,6 +2920,7 @@ async function loadCloudData(user,generation){
 
   cloudReady=true;
   setCloudControlsEnabled(true);
+  try{ await loadCloudDocuments(); }catch(error){ console.error('No se pudieron cargar los documentos de la nube:',error); }
   if(!data||!Array.isArray(data.reservations?.[ACTIVITY_STATE_KEY])) saveCloudSnapshot();
 }
 
